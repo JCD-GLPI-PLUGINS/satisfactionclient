@@ -1,0 +1,21 @@
+# Site de documentation Satisfaction client (GitHub Pages, dossier docs/ de la branche GLPI_11).
+title: Satisfaction client
+description: Documentation du plugin GLPI Satisfaction client (enquête à l'approbation de la solution, questions et règles) — utilisateurs, administrateurs, développeurs
+lang: fr
+remote_theme: just-the-docs/just-the-docs@v0.10.0
+plugins:
+  - jekyll-remote-theme
+
+color_scheme: light
+search_enabled: true
+heading_anchors: true
+back_to_top: true
+back_to_top_text: "Haut de page"
+mermaid:
+  version: "10.9.1"
+
+aux_links:
+  "Dépôt GitHub": "https://github.com/GLPI-JCD/satisfactionclient"
+aux_links_new_tab: true
+
+footer_content: "© JCD Groupe — Joris Reinert · Licence GPL v3+ · Les captures montrent des données fictives."
