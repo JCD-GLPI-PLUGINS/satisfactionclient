@@ -6,8 +6,7 @@ nav_order: 4
 
 # Quand demander l'avis
 
-**Où :** **Configuration → Plugins → Satisfaction client**, les trois cartes du haut, puis **Enregistrer les
-réglages**. Les explications de chaque champ sont dans les bulles **(i)**.
+**Où :** **Configuration → Plugins → Satisfaction client**, les trois cartes du haut, puis **Sauvegarder**. Les explications de chaque champ sont dans les bulles **?**.
 
 ![Les réglages de l'enquête](../images/admin_reglages.png)
 
@@ -48,7 +47,7 @@ flowchart TD
 
 ## Carte « Enquête par mail »
 
-L'interrupteur **Activée** ouvre l'envoi. Il est **coupé après l'installation et la mise à jour**.
+La case **Activée** permet l’envoi. Elle est **décochée après l’installation et la mise à jour**.
 
 | Réglage | Effet |
 |---|---|

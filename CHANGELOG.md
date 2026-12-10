@@ -1,5 +1,11 @@
 # Journal des changements
 
+## 1.0.1 — 2026-12-10
+
+Les réglages de l’enquête, de l’envoi par mail et du texte d’introduction adoptent les cartes et les champs natifs de GLPI.
+
+Copier le dossier de la version prévue pour votre GLPI, puis choisir « Mettre à jour » et « Activer » dans **Configuration → Plugins**.
+
 ## 1.0.0 — 2026-11-20
 
 Licence (20/11/2026) : GNU GPL v3 ou ultérieure, la même pour tous les plugins ; texte complet dans `LICENSE`.

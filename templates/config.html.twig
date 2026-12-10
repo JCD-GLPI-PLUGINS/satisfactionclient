@@ -1,0 +1,138 @@
+{% import 'components/form/fields_macros.html.twig' as fields %}
+
+<div class="container-fluid">
+   <form method="post" action="{{ action }}">
+      {% if csrf_token is defined %}{{ fields.hiddenField('_glpi_csrf_token', csrf_token) }}{% endif %}
+
+      <div class="card mb-3">
+         <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-calendar-repeat me-2" aria-hidden="true"></i>Quand demander l’avis</h3>
+         </div>
+         <div class="card-body">
+            <div class="row">
+               {{ fields.numberField('frequency', frequency, 'Fréquence par client', {
+                  id: 'sc_frequency', min: 1, max: 100,
+                  helper: 'Le premier ticket clos, puis un sur X. 1 = à chaque ticket.',
+               }) }}
+               {{ fields.textField('exclude_domains', exclude_domains, 'Domaines exclus', {
+                  id: 'sc_domains', maxlength: 255, helper: 'Les adresses de ces domaines ne reçoivent jamais d’enquête.',
+                  additional_attributes: {placeholder: 'exemple.fr, autre.fr'},
+               }) }}
+               {% set entities_rand = random() %}
+               {% set entities %}
+                  {% do call('Dropdown::show', ['Entity', {
+                     name: 'excluded_entities[]', value: excluded_entities, multiple: true, width: '100%', rand: entities_rand,
+                  }]) %}
+               {% endset %}
+               {{ fields.field('excluded_entities', entities, 'Entités exclues', {
+                  id: 'dropdown_excluded_entities__' ~ entities_rand,
+                  helper: 'Les entités choisies et leurs sous-entités n’envoient jamais d’enquête.',
+               }) }}
+            </div>
+         </div>
+      </div>
+
+      <div class="card mb-3">
+         <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-thumb-up me-2" aria-hidden="true"></i>Fenêtre à l’approbation</h3>
+         </div>
+         <div class="card-body">
+            <div class="row">
+               {{ fields.checkboxField('allow_skip', allow_skip, 'Autoriser le client à passer la question', {
+                  helper: 'Le bouton « Passer » approuve la solution sans réponse et sans mail.',
+               }) }}
+            </div>
+         </div>
+      </div>
+
+      <div class="card mb-3">
+         <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-mail me-2" aria-hidden="true"></i>Enquête par mail</h3>
+         </div>
+         <div class="card-body">
+            <div class="row">
+               {{ fields.checkboxField('mail_enabled', mail_enabled, 'Activer l’enquête par mail', {
+                  helper: 'Chaque demandeur reçoit un lien personnel qui s’ouvre sans compte GLPI.',
+               }) }}
+               {% for name, label in {
+                   mail_on_approval: 'Ticket approuvé par un autre que le client',
+                   mail_on_autoclose: 'Ticket clos automatiquement par GLPI',
+                   mail_on_close: 'Ticket clos par un technicien',
+               } %}
+                   {{ fields.checkboxField(name, mail_events[name], label) }}
+               {% endfor %}
+               {{ fields.numberField('send_delay', send_delay, 'Envoi après (heures)', {
+                  id: 'sc_delay', min: 0, max: 720, helper: '0 = au passage suivant de la tâche automatique.',
+               }) }}
+               {{ fields.numberField('link_days', link_days, 'Lien valable (jours)', {id: 'sc_days', min: 1, max: 365}) }}
+               {{ fields.dropdownField('NotificationTemplate', 'notificationtemplates_id', notification_template, 'Modèle de notification', {
+                  condition: {itemtype: 'Ticket'},
+                  helper: 'Se modifie dans Configuration › Notifications › Modèles de notifications.',
+               }) }}
+            </div>
+            <div class="alert {{ mail_on ? 'alert-info' : 'alert-warning' }} mb-0">
+               {{ mail_on ? 'Notifications de GLPI actives' : 'Notifications de GLPI coupées : aucun mail ne part.' }}
+               {% if requests_url %}<a class="alert-link ms-2" href="{{ requests_url }}">Enquêtes envoyées</a>{% endif %}
+            </div>
+         </div>
+      </div>
+
+      <div class="d-flex flex-row-reverse gap-2 mb-3">
+         <button type="submit" name="save_settings" value="1" class="btn btn-primary">
+            <i class="ti ti-device-floppy" aria-hidden="true"></i><span>{{ _x('button', 'Save') }}</span>
+         </button>
+      </div>
+   </form>
+</div>
+
+<div class="container-fluid">
+   <form method="post" action="{{ action }}">
+      {% if csrf_token is defined %}{{ fields.hiddenField('_glpi_csrf_token', csrf_token) }}{% endif %}
+      <div class="card mb-3">
+         <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-align-left me-2" aria-hidden="true"></i>Texte d’introduction</h3>
+         </div>
+         <div class="card-body">
+            <div class="row">
+               {{ fields.textareaField('intro_text', intro_text, 'Introduction', {
+                  rows: 2, full_width: true, helper: 'Affichée en haut de l’enquête, dans la fenêtre et sur le lien du mail.',
+               }) }}
+            </div>
+            <div class="d-flex flex-row-reverse gap-2">
+               <button type="submit" name="update_intro" value="1" class="btn btn-primary">
+                  <i class="ti ti-device-floppy" aria-hidden="true"></i><span>{{ _x('button', 'Save') }}</span>
+               </button>
+            </div>
+         </div>
+      </div>
+   </form>
+   <div class="card mb-3">
+      <div class="card-header">
+         <h3 class="card-title"><i class="ti ti-file-import me-2" aria-hidden="true"></i>Import / Export</h3>
+      </div>
+      <div class="card-body">
+         <form method="post" action="{{ action }}" enctype="multipart/form-data">
+            {% if csrf_token is defined %}{{ fields.hiddenField('_glpi_csrf_token', csrf_token) }}{% endif %}
+            <div class="row">
+               {% set file_input %}
+                  <input id="sc-config-file" class="form-control" type="file" name="config_file" accept="application/json" required>
+               {% endset %}
+               {{ fields.field('config_file', file_input, 'Fichier de configuration', {
+                  id: 'sc-config-file', helper: 'L’import remplace les questions et conditions. Les réponses déjà enregistrées sont conservées.',
+               }) }}
+            </div>
+            <div class="d-flex flex-row-reverse gap-2 mb-2">
+               <button type="submit" name="import_config" value="1" class="btn btn-outline-secondary">
+                  <i class="ti ti-file-import" aria-hidden="true"></i><span>Importer</span>
+               </button>
+               <button type="submit" name="export_config" form="sc-config-export" value="1" class="btn btn-outline-secondary">
+                  <i class="ti ti-file-export" aria-hidden="true"></i><span>Exporter</span>
+               </button>
+            </div>
+         </form>
+         <form method="post" action="{{ action }}" id="sc-config-export">
+            {% if csrf_token is defined %}{{ fields.hiddenField('_glpi_csrf_token', csrf_token) }}{% endif %}
+         </form>
+      </div>
+   </div>
+</div>
