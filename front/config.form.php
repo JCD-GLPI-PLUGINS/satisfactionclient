@@ -319,106 +319,28 @@ foreach ($rules as $rule) {
 Html::header('Satisfaction client', $config_url, 'plugins', 'satisfactionclient', 'config');
 
 $hint = static fn(string $text): string => " <i class='ti ti-info-circle text-secondary' title='" . htmlescape($text) . "' aria-label='" . htmlescape($text) . "'></i>";
-$checked = static fn(string $name): string => PluginSatisfactionclientConfig::getInt($name) === 1 ? ' checked' : '';
 $mailOn = PluginSatisfactionclientRequest::mailOn();
 
-echo "<form method='post' action='" . $config_url . "'>";
-echo "<div class='row g-3 mb-3'>";
-
-echo "<div class='col-lg-4'><div class='card h-100'>";
-echo "<div class='card-header'><h3 class='card-title'><i class='ti ti-calendar-repeat me-2'></i>Quand demander l'avis</h3></div>";
-echo "<div class='card-body'>";
-echo "<label class='form-label' for='sc_frequency'>Fréquence par client" . $hint("Le premier ticket clos d'un client, puis un sur X. Vaut pour la fenêtre et pour le mail. 1 = à chaque ticket.") . "</label>";
-echo "<div class='input-group mb-3'><span class='input-group-text'>1 ticket sur</span>";
-echo "<input type='number' class='form-control' id='sc_frequency' name='frequency' min='1' max='100' value='" . PluginSatisfactionclientConfig::getInt('frequency') . "'></div>";
-echo "<label class='form-label' for='sc_domains'>Domaines exclus" . $hint("Adresses de ces domaines : jamais d'enquête (comptes internes, techniciens demandeurs).") . "</label>";
-echo "<input type='text' class='form-control' id='sc_domains' name='exclude_domains' maxlength='255' value='" . htmlescape((string) PluginSatisfactionclientConfig::get('exclude_domains')) . "' placeholder='exemple.fr, autre.fr'>";
-echo "<label class='form-label mt-3'>Entités exclues" . $hint("Les tickets de ces entités, sous-entités comprises, ne déclenchent jamais d'enquête : ni fenêtre, ni mail.") . "</label>";
-echo Dropdown::show(Entity::class, [
-    'name'     => 'excluded_entities[]',
-    'value'    => PluginSatisfactionclientConfig::excludedEntities(),
-    'multiple' => true,
-    'width'    => '100%',
-    'display'  => false,
-]);
-echo "</div></div></div>";
-
-echo "<div class='col-lg-4'><div class='card h-100'>";
-echo "<div class='card-header'><h3 class='card-title'><i class='ti ti-thumb-up me-2'></i>Fenêtre à l'approbation</h3></div>";
-echo "<div class='card-body'>";
-echo "<p class='text-secondary small mb-2'>Le client approuve lui-même la solution, dans l'interface simplifiée.</p>";
-$skip = PluginSatisfactionclientConfig::getInt('allow_skip') === 1;
-echo "<label class='form-check'><input class='form-check-input' type='radio' name='allow_skip' value='0'" . ($skip ? '' : ' checked') . "><span class='form-check-label'>Réponse obligatoire pour approuver</span></label>";
-echo "<label class='form-check'><input class='form-check-input' type='radio' name='allow_skip' value='1'" . ($skip ? ' checked' : '') . "><span class='form-check-label'>Le client peut passer" . $hint("Un bouton « Passer » approuve la solution sans répondre. Aucun mail ne suit.") . "</span></label>";
-echo "</div></div></div>";
-
-echo "<div class='col-lg-4'><div class='card h-100'>";
-echo "<div class='card-header'><h3 class='card-title'><i class='ti ti-mail me-2'></i>Enquête par mail</h3>";
-echo "<div class='card-actions'><label class='form-check form-switch m-0'><input class='form-check-input' type='checkbox' name='mail_enabled' value='1'" . $checked('mail_enabled') . "><span class='form-check-label'>Activée</span></label></div></div>";
-echo "<div class='card-body'>";
-echo "<div class='form-label'>Quand le ticket est clos" . $hint("Chaque demandeur reçoit un lien personnel, qui s'ouvre sans compte GLPI.") . "</div>";
-foreach ([
-    'mail_on_approval'  => 'approuvé par un autre que le client',
-    'mail_on_autoclose' => 'clos automatiquement par GLPI',
-    'mail_on_close'     => 'passé à « Clos » par un technicien',
-] as $name => $label) {
-    echo "<label class='form-check'><input class='form-check-input' type='checkbox' name='" . $name . "' value='1'" . $checked($name) . "><span class='form-check-label'>" . htmlescape($label) . "</span></label>";
+$mail_events = [];
+foreach (['mail_on_approval', 'mail_on_autoclose', 'mail_on_close'] as $name) {
+    $mail_events[$name] = PluginSatisfactionclientConfig::getInt($name);
 }
-echo "<div class='row g-2 mt-1'>";
-echo "<div class='col-6'><label class='form-label' for='sc_delay'>Envoi après" . $hint("0 = au passage suivant de la tâche automatique.") . "</label><div class='input-group'><input type='number' class='form-control' id='sc_delay' name='send_delay' min='0' max='720' value='" . PluginSatisfactionclientConfig::getInt('send_delay') . "'><span class='input-group-text'>h</span></div></div>";
-echo "<div class='col-6'><label class='form-label' for='sc_days'>Lien valable</label><div class='input-group'><input type='number' class='form-control' id='sc_days' name='link_days' min='1' max='365' value='" . PluginSatisfactionclientConfig::getInt('link_days') . "'><span class='input-group-text'>jours</span></div></div>";
-echo "</div>";
-echo "<label class='form-label mt-2'>Modèle de notification" . $hint("Se modifie dans Configuration › Notifications › Modèles de notifications.") . "</label>";
-echo Dropdown::show(NotificationTemplate::class, [
-    'name'      => 'notificationtemplates_id',
-    'value'     => PluginSatisfactionclientConfig::getInt('notificationtemplates_id'),
-    'condition' => ['itemtype' => 'Ticket'],
-    'display'   => false,
-    'width'     => '100%',
+
+\Glpi\Application\View\TemplateRenderer::getInstance()->display('@satisfactionclient/config.html.twig', [
+    'action' => $config_url,
+    'frequency' => PluginSatisfactionclientConfig::getInt('frequency'),
+    'exclude_domains' => (string) PluginSatisfactionclientConfig::get('exclude_domains'),
+    'excluded_entities' => PluginSatisfactionclientConfig::excludedEntities(),
+    'allow_skip' => PluginSatisfactionclientConfig::getInt('allow_skip'),
+    'mail_enabled' => PluginSatisfactionclientConfig::getInt('mail_enabled'),
+    'mail_events' => $mail_events,
+    'send_delay' => PluginSatisfactionclientConfig::getInt('send_delay'),
+    'link_days' => PluginSatisfactionclientConfig::getInt('link_days'),
+    'notification_template' => PluginSatisfactionclientConfig::getInt('notificationtemplates_id'),
+    'mail_on' => $mailOn,
+    'requests_url' => PluginSatisfactionclientRequest::canView() ? PluginSatisfactionclientRequest::getSearchURL() : '',
+    'intro_text' => $introText,
 ]);
-echo "<div class='mt-2 small'>" . ($mailOn
-    ? "<span class='badge bg-green-lt'>Notifications de GLPI actives</span>"
-    : "<span class='badge bg-orange-lt' title='Configuration › Notifications'>Notifications de GLPI coupées : rien ne part</span>");
-if (PluginSatisfactionclientRequest::canView()) {
-    echo " <a class='ms-1' href='" . PluginSatisfactionclientRequest::getSearchURL() . "'>Enquêtes envoyées</a>";
-}
-echo "</div>";
-echo "</div></div></div>";
-
-echo "</div>";
-echo "<div class='mb-4'>" . Html::submit('Enregistrer les réglages', ['name' => 'save_settings', 'class' => 'btn btn-primary']) . "</div>";
-echo Html::closeForm(false);
-
-echo "<div class='row g-3 mb-3'>";
-echo "<div class='col-lg-6'><div class='card h-100'>";
-echo "<div class='card-header'><h3 class='card-title'>Texte d'introduction" . $hint("Affiché en haut de l'enquête, dans la fenêtre comme sur la page du mail.") . "</h3></div>";
-echo "<div class='card-body'>";
-echo "<form method='post' action='" . $config_url . "'>";
-echo "<textarea class='form-control' name='intro_text' rows='2'>" . htmlescape($introText) . "</textarea>";
-echo "<div class='mt-2'>";
-echo Html::submit('Enregistrer', ['name' => 'update_intro', 'class' => 'btn btn-outline-primary']);
-echo "</div>";
-echo Html::closeForm(false);
-echo "</div></div></div>";
-
-echo "<div class='col-lg-6'><div class='card h-100'>";
-echo "<div class='card-header'><h3 class='card-title'>Import / Export" . $hint("L'import remplace toutes les questions et conditions ; les réponses déjà enregistrées ne bougent pas.") . "</h3></div>";
-echo "<div class='card-body'>";
-echo "<div class='row g-2 align-items-end'>";
-echo "<div class='col-md-8'>";
-echo "<form method='post' action='" . $config_url . "' enctype='multipart/form-data' class='d-flex gap-2'>";
-echo "<input class='form-control' type='file' name='config_file' accept='application/json' required>";
-echo Html::submit('Importer', ['name' => 'import_config', 'class' => 'btn btn-outline-primary']);
-echo Html::closeForm(false);
-echo "</div>";
-echo "<div class='col-md-4 text-md-end'>";
-echo "<form method='post' action='" . $config_url . "'>";
-echo Html::submit('Exporter', ['name' => 'export_config', 'class' => 'btn btn-outline-secondary']);
-echo Html::closeForm(false);
-echo "</div>";
-echo "</div>";
-echo "</div></div></div>";
-echo "</div>";
 
 echo "<div class='modal fade' id='scQuestionModal' tabindex='-1' aria-hidden='true'>";
 echo "<div class='modal-dialog modal-lg'>";
@@ -640,7 +562,7 @@ echo "</div>";
 
 
 echo "<div class='card'>";
-echo "<div class='card-header'><h3 class='card-title mb-0'>Questions</h3></div>";
+echo "<div class='card-header'><h3 class='card-title'><i class='ti ti-list-details me-2'></i>Questions</h3></div>";
 echo "<div class='card-body'>";
 
 if (empty($questions)) {
