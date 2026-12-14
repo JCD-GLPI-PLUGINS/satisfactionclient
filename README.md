@@ -32,8 +32,8 @@ par mail quand une note est basse.
 
 | GLPI | Branche | Version du plugin | Étiquette |
 |---|---|---|---|
-| 12.0.x | `GLPI_12` | 1.0.0 | `satisfactionclient-1.0.0_glpi12` |
-| 11.0.x | `GLPI_11` | 1.0.0 | `satisfactionclient-1.0.0_glpi11` |
+| 12.0.x | `GLPI_12` | 1.0.1 | `satisfactionclient-1.0.1_glpi12` |
+| 11.0.x | `GLPI_11` | 1.0.1 | `satisfactionclient-1.0.1_glpi11` |
 
 Prenez la version qui correspond à votre GLPI : une version prévue pour une série de GLPI ne s'installe pas sur une autre.
 
