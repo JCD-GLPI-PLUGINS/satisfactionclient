@@ -46,7 +46,7 @@ function plugin_version_satisfactionclient()
         'version'      => PLUGIN_SATISFACTIONCLIENT_VERSION,
         'author'       => 'REINERT Joris',
         'license'      => 'GPLv3+',
-        'homepage'     => 'https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/satisfactionclient/src/branch/GLPI_12/docs/index.md',
+        'homepage'     => 'https://jcd-glpi-plugins.github.io/satisfactionclient/',
         'requirements' => [
             'glpi' => [
                 'min' => PLUGIN_SATISFACTIONCLIENT_MIN_GLPI,
