@@ -77,7 +77,7 @@ $check('page publique : public/survey.php', str_contains($public, 'PluginSatisfa
 
 // --- Lien du plugin et textes ----------------------------------------------------------------------------------
 $setup = (string) file_get_contents("$plugin/setup.php");
-$check('setup : lien vers la documentation', str_contains($setup, 'https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/satisfactionclient/src/branch/GLPI_11/docs/index.md')
+$check('setup : lien vers la documentation', str_contains($setup, 'https://jcd-glpi-plugins.github.io/satisfactionclient/')
     && !str_contains($setup, 'example.invalid'));
 $question = (string) file_get_contents("$plugin/inc/question.class.php");
 $check('question par défaut accentuée', str_contains($question, "La solution répond-elle à votre demande ?")
