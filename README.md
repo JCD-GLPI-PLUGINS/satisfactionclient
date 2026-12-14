@@ -1,8 +1,8 @@
 # Satisfaction client
 
-[![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](docs/index.md) ![GLPI](https://img.shields.io/badge/GLPI-11%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v3%2B-6e7781)
+[![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](https://jcd-glpi-plugins.github.io/satisfactionclient/) ![GLPI](https://img.shields.io/badge/GLPI-11%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v3%2B-6e7781)
 
-> 📖 **Documentation complète : [lire la documentation](docs/index.md)**
+> 📖 **Documentation complète : [lire la documentation](https://jcd-glpi-plugins.github.io/satisfactionclient/)**
 >
 > Guide utilisateur pas à pas, guide administrateur et documentation développeur, avec des captures.
 
@@ -50,13 +50,13 @@ Prenez la version qui correspond à votre GLPI : une version prévue pour une s�
 3. Dans GLPI, ouvrez **Configuration > Plugins**, cliquez sur **Installer** (ou **Mettre à jour**), puis sur **Activer**.
 
 L'enquête par mail est **coupée** après l'installation et la mise à jour : activez-la dans la configuration du plugin.
-Pour les droits et les réglages, suivez le [guide administrateur](docs/administrateur/index.md).
+Pour les droits et les réglages, suivez le [guide administrateur](https://jcd-glpi-plugins.github.io/satisfactionclient/administrateur/).
 
 ## Documentation
 
-- [Guide utilisateur](docs/utilisateur/index.md) : répondre dans la fenêtre ou par mail, l'onglet du ticket, suivre les enquêtes, les résultats
-- [Guide administrateur](docs/administrateur/index.md) : installation, droits, questions et conditions, quand demander l'avis, dépannage
-- [Documentation développeur](docs/developpeur/index.md) : architecture, parcours d'une enquête, données, tests
+- [Guide utilisateur](https://jcd-glpi-plugins.github.io/satisfactionclient/utilisateur/) : répondre dans la fenêtre ou par mail, l'onglet du ticket, suivre les enquêtes, les résultats
+- [Guide administrateur](https://jcd-glpi-plugins.github.io/satisfactionclient/administrateur/) : installation, droits, questions et conditions, quand demander l'avis, dépannage
+- [Documentation développeur](https://jcd-glpi-plugins.github.io/satisfactionclient/developpeur/) : architecture, parcours d'une enquête, données, tests
 - [Journal des modifications](CHANGELOG.md)
 
 ## Licence
