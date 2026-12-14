@@ -7,8 +7,8 @@ nav_order: 3
 # Tests et CI
 
 Le workflow `.github/workflows/ci.yml` tourne à chaque poussée sur la branche (`GLPI_11` ou `GLPI_12`), sur les
-demandes de fusion, et à la demande (*workflow_dispatch*), sur GitHub. (Sur le Forgejo de JCD, les Actions sont
-coupées : les mêmes contrôles se lancent à la main avant publication.)
+demandes de fusion, et à la demande (*workflow_dispatch*), sur GitHub. Quand Actions est coupé dans
+le dépôt, les mêmes contrôles se lancent à la main avant publication.
 
 | Tâche | Ce qu'elle vérifie |
 |---|---|
