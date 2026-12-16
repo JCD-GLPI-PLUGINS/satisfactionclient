@@ -177,7 +177,7 @@ CREATE TABLE `$requestsTable` (
     `reason` varchar(20) NOT NULL DEFAULT '',
     `status` varchar(16) NOT NULL DEFAULT 'pending',
     `token_hash` char(64) DEFAULT NULL,
-    `rating` int DEFAULT NULL,
+    `rating` decimal(5,2) DEFAULT NULL,
     `scale` int DEFAULT NULL,
     `comment` text,
     `date_creation` timestamp NULL DEFAULT NULL,
@@ -222,6 +222,8 @@ SQL;
         // Dates des anciennes versions en DATETIME (signalées par GLPI) : converties en TIMESTAMP, données gardées.
         self::toTimestamp($table, 'date_answered');
         self::toTimestamp($rulesTable, 'date_creation');
+        // 1.0.2 : plusieurs questions « note » ; la note d'une enquête devient leur moyenne (4,33). Notes existantes gardées.
+        self::toDecimal($requestsTable, 'rating');
 
         $migration->executeMigration();
 
@@ -272,6 +274,20 @@ SQL;
         }
         if ($type === 'datetime') {
             $DB->doQuery("ALTER TABLE `$table` MODIFY `$field` timestamp NULL DEFAULT NULL");
+        }
+    }
+
+    private static function toDecimal(string $table, string $field): void
+    {
+        global $DB;
+
+        if (!$DB->tableExists($table) || !$DB->fieldExists($table, $field)) {
+            return;
+        }
+        foreach ($DB->listFields($table) as $name => $info) {
+            if ($name === $field && str_starts_with(strtolower((string) ($info['Type'] ?? '')), 'int')) {
+                $DB->doQuery("ALTER TABLE `$table` MODIFY `$field` decimal(5,2) DEFAULT NULL");
+            }
         }
     }
 

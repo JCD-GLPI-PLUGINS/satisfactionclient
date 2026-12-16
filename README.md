@@ -32,8 +32,8 @@ par mail quand une note est basse.
 
 | GLPI | Branche | Version du plugin | Étiquette |
 |---|---|---|---|
-| 12.0.x | `GLPI_12` | 1.0.1 | `satisfactionclient-1.0.1_glpi12` |
-| 11.0.x | `GLPI_11` | 1.0.1 | `satisfactionclient-1.0.1_glpi11` |
+| 12.0.x | `GLPI_12` | 1.0.2 | `satisfactionclient-1.0.2_glpi12` |
+| 11.0.x | `GLPI_11` | 1.0.2 | `satisfactionclient-1.0.2_glpi11` |
 
 Prenez la version qui correspond à votre GLPI : une version prévue pour une série de GLPI ne s'installe pas sur une autre.
 
@@ -41,7 +41,7 @@ Prenez la version qui correspond à votre GLPI : une version prévue pour une s�
 
 - GLPI : la série indiquée dans le tableau des versions, avec la version de PHP qu'elle demande.
 - Pour l'enquête par mail : notifications par mail de GLPI actives, actions automatiques lancées par le cron du serveur.
-- Facultatif : le plugin **Statistiques** (*stats*) 1.0.0 pour lire les résultats.
+- Facultatif : le plugin **Statistiques** (*stats*) 1.0.8 pour lire les résultats.
 
 ## Installation
 

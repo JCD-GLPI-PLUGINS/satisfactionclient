@@ -11,10 +11,10 @@ nav_order: 1
 | Composant | GLPI 11 (branche `GLPI_11`) | GLPI 12 (branche `GLPI_12`) |
 |---|---|---|
 | GLPI | 11.0.x | 12.0.x |
-| Version du plugin | 1.0.0 | 1.0.0 |
+| Version du plugin | 1.0.2 | 1.0.2 |
 | PHP | 8.2 ou plus | 8.3 ou plus |
 | Enquête par mail | notifications par mail de GLPI actives, actions automatiques lancées par le cron du serveur | idem |
-| Facultatif | Plugin **Statistiques** (*stats*) 1.0.0, pour lire les résultats | Statistiques 1.0.0 |
+| Facultatif | Plugin **Statistiques** (*stats*) 1.0.8, pour lire les résultats | Statistiques 1.0.8 |
 
 ## Installer
 
@@ -52,11 +52,15 @@ La mise à jour depuis une version d'essai (1.1.x pour GLPI 11, 1.2.x pour GLPI 
 
 Tant que la mise à jour n'est pas lancée, GLPI affiche le plugin *À mettre à jour* et l'enquête ne s'affiche plus.
 
+La mise à jour vers 1.0.2 (plusieurs questions *Note*) change une seule chose dans la base : la colonne de la note
+des enquêtes accepte une moyenne à deux décimales (4,33). Les notes déjà enregistrées restent telles quelles.
+
 ## Avec le plugin Statistiques
 
-Mettez à jour **Statistiques** en même temps : en 1.0.0, il lit le canal des réponses
-et le taux de réponse, et signale lui-même à l'administrateur ce qu'il faut mettre à jour (Satisfaction client ne
-vérifie rien chez lui). Plus ancien, il lit toujours les réponses, sans ces chiffres ni message.
+Mettez à jour **Statistiques** en même temps : depuis 1.0.0, il lit le canal des réponses et le taux de réponse, et
+signale lui-même à l'administrateur ce qu'il faut mettre à jour (Satisfaction client ne vérifie rien chez lui). En
+1.0.8, il donne aussi une note par question et la moyenne globale quand l'enquête a plusieurs notes. Plus ancien, il
+lit toujours les réponses, une question à la fois.
 
 ## Désinstaller
 

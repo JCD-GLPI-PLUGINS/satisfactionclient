@@ -168,8 +168,8 @@ if (isset($_POST['import_config'])) {
         ];
     }
     $activeRatings = count(array_filter($imported, static fn(array $q): bool => $q['question_type'] === 'rating' && $q['is_active'] === 1));
-    if ($imported === [] || $activeRatings !== 1) {
-        Session::addMessageAfterRedirect('Import refusé : le fichier doit contenir exactement une question active de type note.', true, ERROR);
+    if ($imported === [] || $activeRatings < 1) {
+        Session::addMessageAfterRedirect('Import refusé : le fichier doit contenir au moins une question active de type note.', true, ERROR);
         Html::redirect($config_url);
     }
     uasort($imported, static fn(array $a, array $b): int => $a['position'] <=> $b['position']);

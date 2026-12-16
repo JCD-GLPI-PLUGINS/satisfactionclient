@@ -35,9 +35,19 @@ la question :
 | **Requis** | Le client ne peut pas valider sans répondre. |
 | **Actif** | Une question inactive n'est plus posée ; ses anciennes réponses restent. |
 
-L'enquête a toujours **une seule** question de type *Note*, toujours obligatoire : c'est elle que lisent les
-statistiques, la liste des enquêtes et l'onglet du ticket. La clé de chaque question (`service_rating`…) est fixée à
-sa création ; elle sert aux conditions et aux statistiques.
+L'enquête peut avoir **plusieurs** questions de type *Note* (par exemple *Rapidité*, *Qualité de la solution*,
+*Amabilité*) ; il en faut **au moins une active**, et une note est toujours obligatoire. Chaque note a ses propres
+chiffres dans les statistiques. La **note de l'enquête**, celle de la liste des enquêtes, de l'onglet du ticket et
+de son historique, est la **moyenne de ses notes** : elle dit d'un coup d'œil si le client est satisfait.
+
+Pour la moyenne, les notes sont prises telles quelles quand elles ont toutes la même échelle (par exemple toutes
+sur 5). Sinon, elles sont d'abord ramenées sur la plus grande échelle : 1 reste 1 et le maximum reste le maximum
+(une note de 3 / 5 compte pour 5,5 / 10).
+
+![Plusieurs questions de type Note](../images/admin_questions_notes.png)
+
+La clé de chaque question (`service_rating`…) est fixée à sa création ; elle sert aux conditions et aux
+statistiques. Les conditions se règlent note par note : une condition peut viser n'importe laquelle des notes.
 
 Supprimer une question supprime aussi les conditions qui la visent ou qui dépendent de sa réponse ; ses anciennes
 réponses restent.
@@ -70,7 +80,7 @@ notifications de GLPI.
   la sauvegarder, ou pour la recopier d'un GLPI de test vers la production.
 - **Importer** charge un fichier exporté. L'import **remplace** toutes les questions et conditions ; les réponses déjà
   enregistrées ne bougent pas. Le fichier est contrôlé avant d'écrire quoi que ce soit : clés nettoyées, types
-  connus, **exactement une question de type note active**, conditions rattachées à des questions du fichier. Un
+  connus, **au moins une question de type note active**, conditions rattachées à des questions du fichier. Un
   fichier refusé ne touche à rien.
 
 Les réglages de l'enquête (fréquence, exclusions, mail) ne font pas partie de l'export.

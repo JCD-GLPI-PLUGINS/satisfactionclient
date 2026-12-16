@@ -172,14 +172,18 @@ class PluginSatisfactionclientAnswer extends CommonDBTM
 
     private static function showGroup(array $group, array $questionMap, int $ticketId, string $formUrl, bool $withActions): void
     {
-        $rating = '';
+        // Badge : la note, ou la moyenne des notes quand l'enquête en a plusieurs.
+        $values = [];
+        $ratingCount = 0;
         foreach ($group['rows'] as $row) {
+            $values[$row['question_key']] = (string) $row['answer_value'];
             $question = $questionMap[$row['question_key']] ?? null;
             if ($question && $question['type'] === 'rating' && (string) $row['answer_value'] !== '') {
-                $rating = self::ratingPill((int) $row['answer_value'], (int) $question['scale']);
-                break;
+                $ratingCount++;
             }
         }
+        [$average, $averageScale] = PluginSatisfactionclientRequest::averageRating($values, $questionMap);
+        $rating = $average !== null ? self::ratingPill($average, (int) $averageScale, $ratingCount > 1 ? 'Moyenne' : 'Note') : '';
         $canEdit = $withActions && self::canUpdate();
         $canPurge = $withActions && self::canPurge();
         $domId = 'sc-edit-' . htmlescape($group['key']);
@@ -263,11 +267,12 @@ class PluginSatisfactionclientAnswer extends CommonDBTM
         return $row ? (string) $row['email'] : '';
     }
 
-    public static function ratingPill(int $value, int $scale): string
+    public static function ratingPill(float $value, int $scale, string $prefix = 'Note'): string
     {
         $scale = max(2, $scale);
-        $hue = (int) round(120 * ($value - 1) / ($scale - 1));
-        return "<span class='badge' style='background:hsl(" . $hue . " 72% 38%);color:#fff;font-size:.9rem'>Note " . $value . ' / ' . $scale . '</span>';
+        $hue = (int) round(120 * max(0, min(1, ($value - 1) / ($scale - 1))));
+        return "<span class='badge' style='background:hsl(" . $hue . " 72% 38%);color:#fff;font-size:.9rem'>"
+            . htmlescape($prefix . ' ' . PluginSatisfactionclientRequest::formatRating($value, $scale)) . '</span>';
     }
 
     /** Corrige des réponses d'un ticket (droit Modifier) ; chaque changement va dans l'historique du ticket. */
@@ -304,11 +309,21 @@ class PluginSatisfactionclientAnswer extends CommonDBTM
                 mb_substr(PluginSatisfactionclientSurvey::formatAnswerValue($new, $type, $scale), 0, 60)
             ));
             if ($type === 'rating' && (int) $row['requests_id'] > 0) {
-                $touched[(int) $row['requests_id']] = (int) $new;
+                $touched[(int) $row['requests_id']] = true;
             }
         }
-        foreach ($touched as $requestId => $rating) {
-            $DB->update(PluginSatisfactionclientRequest::getTable(), ['rating' => $rating, 'date_mod' => PluginSatisfactionclientRequest::now()], ['id' => $requestId]);
+        // Note de l'enquête recalculée : la moyenne de toutes ses notes, pas seulement celle corrigée.
+        foreach (array_keys($touched) as $requestId) {
+            $values = [];
+            foreach ($DB->request(['SELECT' => ['question_key', 'answer_value'], 'FROM' => self::getTable(), 'WHERE' => ['requests_id' => $requestId]]) as $answer) {
+                $values[$answer['question_key']] = (string) $answer['answer_value'];
+            }
+            [$rating, $scale] = PluginSatisfactionclientRequest::averageRating($values, $questionMap);
+            $DB->update(
+                PluginSatisfactionclientRequest::getTable(),
+                ['rating' => $rating, 'scale' => $scale, 'date_mod' => PluginSatisfactionclientRequest::now()],
+                ['id' => $requestId]
+            );
         }
         return $changed;
     }
