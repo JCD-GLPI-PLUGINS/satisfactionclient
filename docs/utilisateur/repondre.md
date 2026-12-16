@@ -26,9 +26,14 @@ l'administrateur. Une étoile rouge marque les questions obligatoires.
 
 ![L'enquête](../images/enquete.png)
 
-- **La note** : un clic sur un des boutons, du rouge (*Pas satisfait*) au vert (*Excellent*).
+- **La note** : un clic sur un des boutons, du rouge (*Pas satisfait*) au vert (*Excellent*). L'enquête peut poser
+  plusieurs notes (par exemple *Rapidité* puis *Qualité de la solution*) : une ligne de boutons par note.
 - **Oui / Non** : un clic sur l'un des deux boutons.
 - **Le commentaire** : une zone de texte libre.
+
+Avec plusieurs notes, chacune a sa ligne de boutons et sa propre échelle (ici deux notes sur 10 et une sur 5) :
+
+![L'enquête avec plusieurs notes](../images/enquete_plusieurs_notes.png)
 
 Selon les réponses, d'autres questions peuvent apparaître ou devenir obligatoires. Par exemple, une note basse fait
 apparaître un **Commentaire** obligatoire, pour dire ce qui n'a pas convenu :

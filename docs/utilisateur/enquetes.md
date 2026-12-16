@@ -35,7 +35,7 @@ C'est une liste native de GLPI : filtres, tri, colonnes au choix, recherches sau
 | **Canal** | *Fenêtre à l'approbation* ou *Mail*. |
 | **Clôture** | *Approuvé par le client*, *Approuvé par un autre*, *Clôture automatique* ou *Clôture directe*. |
 | **État** | Voir ci-dessous. |
-| **Note** | La note donnée, sur l'échelle de la question (*2 / 5*). |
+| **Note** | La note donnée, sur l'échelle de la question (*2 / 5*). Quand l'enquête a plusieurs notes : leur moyenne (*3,67 / 5*), qui dit si le client est satisfait. |
 | **Proposée le**, **Envoyée le**, **Répondue le**, **Valable jusqu'au** | Les dates de l'enquête. |
 | **Détail** | Ce qui s'est passé quand ce n'est pas l'habituel (lien remis à la main, envoi refusé…). |
 

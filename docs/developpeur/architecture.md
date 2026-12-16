@@ -16,7 +16,7 @@ nav_order: 1
 | `inc/request.class.php` | `PluginSatisfactionclientRequest` : enquêtes proposées (liste native), fréquence, clôture du ticket, tâche `sendsurveys`, modèle de notification, page publique. |
 | `inc/answer.class.php` | `PluginSatisfactionclientAnswer` : onglet **Satisfaction** du ticket, corriger et supprimer des réponses. |
 | `inc/profile.class.php` | `PluginSatisfactionclientProfile` : droit `plugin_satisfactionclient_answer`, onglet des profils. |
-| `inc/question.class.php` | Questions : lecture, ajout, modification, ordre, contrôles (une seule note). |
+| `inc/question.class.php` | Questions : lecture, ajout, modification, ordre, contrôles (au moins une note active) ; échelle commune des notes (`commonScale`, `toScale`). |
 | `inc/rule.class.php` | Conditions (affichage, obligation, mail) et opérateurs. |
 | `inc/config.class.php` | Réglages (table `…_configs`, source unique `COLUMNS`) et entités exclues (configuration de GLPI). |
 | `inc/mailqueue.class.php` | Mail par la file des notifications de GLPI, repli en envoi direct. |

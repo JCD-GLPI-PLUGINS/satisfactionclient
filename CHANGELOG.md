@@ -1,5 +1,25 @@
 # Journal des changements
 
+## 1.0.2 — 2026-12-16
+
+**Plusieurs questions de type Note.** L'enquête peut maintenant poser plusieurs notes (par exemple *Rapidité*,
+*Qualité de la solution*, *Amabilité*) au lieu d'une seule.
+
+- **Questions** : la limite « une seule question de type note » est levée ; il en faut au moins une active (message
+  *Il faut au moins une question de type note active.*). Une note reste toujours obligatoire. L'import d'une
+  configuration accepte un fichier qui a au moins une note active.
+- **Note de l'enquête** : dans la liste des enquêtes (colonne **Note**), l'onglet **Satisfaction** du ticket et
+  l'historique du ticket, c'est la **moyenne des notes** de l'enquête (*3,67 / 5*). Une seule note : rien ne change.
+  Les notes sont prises telles quelles si elles ont toutes la même échelle (par exemple 5) ; sinon, elles sont
+  ramenées sur la plus grande échelle (1 reste 1, le maximum reste le maximum).
+- **Correction d'une réponse** : la note de l'enquête est recalculée sur toutes ses notes.
+- **Conditions** : inchangées, elles se règlent note par note.
+
+**Mise à jour** : remplacer le dossier `plugins/satisfactionclient`, puis « Mettre à jour » et « Activer » dans
+*Configuration › Plugins*. La seule modification de la base : la colonne `rating` des enquêtes passe d'un entier à
+un nombre à deux décimales ; les notes déjà enregistrées restent. Mettre à jour **Statistiques** en 1.0.8 pour avoir
+une note par question et la moyenne globale.
+
 ## 1.0.1 — 2026-12-10
 
 Les réglages de l’enquête, de l’envoi par mail et du texte d’introduction adoptent les cartes et les champs natifs de GLPI.

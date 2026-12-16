@@ -196,15 +196,14 @@ class PluginSatisfactionclientQuestion
         if (empty($record)) {
             return false;
         }
+        // Plusieurs questions « note » possibles ; il en faut au moins une active (la première l'est d'office).
         if ($record['question_type'] === 'rating') {
             $record['is_required'] = 1;
-            $record['is_active'] = 1;
-            if (self::countActiveRating() > 0) {
-                $error = 'Une seule question de type note est autorisée.';
-                return false;
+            if (self::countActiveRating() === 0) {
+                $record['is_active'] = 1;
             }
         } elseif (self::countActiveRating() === 0) {
-            $error = 'Une question de type note est obligatoire.';
+            $error = 'Il faut au moins une question de type note active.';
             return false;
         }
 
@@ -265,19 +264,15 @@ class PluginSatisfactionclientQuestion
 
         if ($willBeRating) {
             $record['is_required'] = 1;
-            if ($willBeActive && self::countActiveRating($id) > 0) {
-                $error = 'Une seule question de type note est autorisée.';
-                return false;
-            }
         }
 
         if ($wasRating && $wasActive && (!$willBeRating || !$willBeActive) && self::countActiveRating($id) === 0) {
-            $error = 'Une question de type note est obligatoire.';
+            $error = 'Il faut au moins une question de type note active.';
             return false;
         }
 
         if (!$willBeRating && self::countActiveRating() === 0 && !($wasRating && $wasActive)) {
-            $error = 'Une question de type note est obligatoire.';
+            $error = 'Il faut au moins une question de type note active.';
             return false;
         }
 
@@ -431,6 +426,44 @@ class PluginSatisfactionclientQuestion
             return 'always';
         }
         return $mode;
+    }
+
+    /**
+     * Échelle sur laquelle on calcule la moyenne de plusieurs notes : celle des questions si elles ont toutes la même
+     * (par exemple 5), sinon la plus grande. Stats fait le même calcul de son côté (PluginStatsSatisfaction::commonScale).
+     *
+     * @param int[] $scales
+     */
+    public static function commonScale(array $scales): int
+    {
+        $scales = array_values(array_unique(array_map(static fn($s): int => max(2, (int) $s), $scales)));
+        if ($scales === []) {
+            return 5;
+        }
+        return count($scales) === 1 ? $scales[0] : max($scales);
+    }
+
+    /** Échelle commune des questions « note » actives. */
+    public static function activeCommonScale(): int
+    {
+        $scales = [];
+        foreach (PluginSatisfactionclientSurvey::getQuestions() as $question) {
+            if (($question['type'] ?? '') === 'rating') {
+                $scales[] = (int) ($question['scale'] ?? 5);
+            }
+        }
+        return self::commonScale($scales);
+    }
+
+    /** Une note ramenée d'une échelle à une autre : 1 reste 1 et le maximum reste le maximum (3 / 5 vaut 5,5 / 10). */
+    public static function toScale(float $value, int $from, int $to): float
+    {
+        $from = max(2, $from);
+        $to = max(2, $to);
+        if ($from === $to) {
+            return $value;
+        }
+        return 1 + ($value - 1) * ($to - 1) / ($from - 1);
     }
 
     private static function countActiveRating(int $excludeId = 0): int

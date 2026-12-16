@@ -145,7 +145,7 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
             case 'rating':
                 $scale = (int) ($values['scale'] ?? 0);
                 // Sur une ligne : la colonne est étroite, « 2 / 5 » ne doit pas se couper.
-                return $value === '' ? ' ' : "<span class='text-nowrap'>" . htmlescape($value . ($scale > 0 ? ' / ' . $scale : '')) . '</span>';
+                return $value === '' ? ' ' : "<span class='text-nowrap'>" . htmlescape(self::formatRating($value, $scale)) . '</span>';
         }
         return parent::getSpecificValueToDisplay($field, $values, $options);
     }
@@ -160,7 +160,7 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
             return Dropdown::showFromArray($name, $lists[$field], ['value' => $values[$field], 'display' => false]);
         }
         if ($field === 'rating') {
-            return Html::input($name, ['value' => $values[$field], 'type' => 'number', 'min' => 1, 'class' => 'form-control']);
+            return Html::input($name, ['value' => $values[$field], 'type' => 'number', 'min' => 1, 'step' => 'any', 'class' => 'form-control']);
         }
         return parent::getSpecificValueToSelect($field, $name, $values, $options);
     }
@@ -485,15 +485,43 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
         return (int) $DB->insertId();
     }
 
-    /** La note (question de type « note ») d'un jeu de réponses. */
+    /** La note d'un jeu de réponses : la moyenne de ses questions « note » (voir averageRating). */
     public static function ratingOf(array $answers): array
     {
-        foreach (PluginSatisfactionclientSurvey::getQuestionMap() as $key => $question) {
-            if ($question['type'] === 'rating' && isset($answers[$key]) && $answers[$key] !== '') {
-                return [(int) $answers[$key], (int) ($question['scale'] ?? 5)];
+        return self::averageRating($answers, PluginSatisfactionclientSurvey::getQuestionMap());
+    }
+
+    /**
+     * Moyenne des notes d'une enquête, sur l'échelle commune des questions « note » actives : la note du client, qui
+     * dit d'un coup d'œil s'il est satisfait. Une seule note : c'est elle, telle quelle.
+     *
+     * @param array $answers     clé de question => valeur
+     * @param array $questionMap clé de question => ['type' => ..., 'scale' => ...]
+     * @return array{0: ?float, 1: ?int} [note, échelle]
+     */
+    public static function averageRating(array $answers, array $questionMap): array
+    {
+        $common = PluginSatisfactionclientQuestion::activeCommonScale();
+        $sum = 0.0;
+        $count = 0;
+        foreach ($questionMap as $key => $question) {
+            if (($question['type'] ?? '') !== 'rating' || !isset($answers[$key]) || (string) $answers[$key] === '') {
+                continue;
             }
+            $sum += PluginSatisfactionclientQuestion::toScale((float) $answers[$key], (int) ($question['scale'] ?? 5), $common);
+            $count++;
         }
-        return [null, null];
+        return $count > 0 ? [round($sum / $count, 2), $common] : [null, null];
+    }
+
+    /** « 4 / 5 », « 4,33 / 5 » : une note, entière ou moyenne. */
+    public static function formatRating($rating, $scale): string
+    {
+        if ($rating === null || (string) $rating === '') {
+            return '';
+        }
+        $text = rtrim(rtrim(number_format((float) $rating, 2, ',', ''), '0'), ',');
+        return $text . ((int) $scale > 0 ? ' / ' . (int) $scale : '');
     }
 
     private static function existsFor(int $ticketId, int $solutionId, int $users_id, string $email): bool
@@ -1036,7 +1064,7 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
             ]);
             self::history(
                 (int) $ticket->getID(),
-                'Satisfaction client : réponse reçue par mail de ' . $row['email'] . ($rating !== null ? ' (note ' . $rating . ' / ' . $scale . ')' : '')
+                'Satisfaction client : réponse reçue par mail de ' . $row['email'] . ($rating !== null ? ' (note ' . self::formatRating($rating, $scale) . ')' : '')
             );
             PluginSatisfactionclientSurvey::notifyOnRules(
                 $ticket,

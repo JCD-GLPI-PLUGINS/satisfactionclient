@@ -52,10 +52,11 @@ Sur un GLPI d'essai sans mails, **Actions → Envoyer maintenant** affiche le li
 La page est publique et ne donne accès à rien d'autre que l'enquête : le lien porte un jeton aléatoire de 256 bits,
 gardé haché dans la base.
 
-## « Une question de type note est obligatoire » / « Une seule question de type note est autorisée »
+## « Il faut au moins une question de type note active »
 
-L'enquête a toujours exactement une question *Note* active. Pour en changer, modifiez la note existante au lieu d'en
-ajouter une autre.
+L'enquête garde toujours au moins une question *Note* active : la dernière ne peut être ni supprimée, ni désactivée,
+ni changée de type. Ajoutez d'abord une autre note si vous voulez remplacer celle-ci. Il peut y avoir autant de
+notes que vous voulez.
 
 ## Le mail d'une condition ne part pas
 

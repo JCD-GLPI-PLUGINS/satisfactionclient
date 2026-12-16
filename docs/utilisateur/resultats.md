@@ -13,7 +13,8 @@ Chaque réponse est rangée avec son ticket, son client, le technicien principal
 L'onglet **Stats satisfaction** du plugin **Statistiques** (*stats*) donne, avec des filtres par entité, technicien,
 question, dates et **canal** :
 
-- le nombre de réponses et la note moyenne ;
+- le nombre de réponses et la note moyenne, **question par question** ; avec plusieurs notes, un tableau **Notes par
+  question** et la **moyenne globale** (moyenne de chaque enquête, chaque client compte pour un) ;
 - le **taux de réponse** : mails envoyés, réponses par mail, réponses et fenêtres passées à l'approbation ;
 - la **répartition** des notes et leur **évolution par mois** ;
 - les **derniers commentaires** des clients, avec leur note et le lien vers le ticket ;
