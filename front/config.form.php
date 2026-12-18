@@ -334,7 +334,7 @@ $hint = static fn(string $text): string => " <i class='ti ti-info-circle text-se
 $mailOn = PluginSatisfactionclientRequest::mailOn();
 
 $mail_events = [];
-foreach (['mail_on_approval', 'mail_on_autoclose', 'mail_on_close'] as $name) {
+foreach (['mail_on_close'] as $name) {
     $mail_events[$name] = PluginSatisfactionclientConfig::getInt($name);
 }
 

@@ -58,7 +58,10 @@ La fenêtre ne s'ouvre pas, et **Approuver** approuve directement, quand :
 - ce n'est pas le tour de ce client : l'administrateur a réglé une **fréquence** (une enquête au premier ticket, puis
   un ticket sur X) ;
 - le ticket appartient à une **entité exclue**, ou l'adresse du client à un **domaine exclu** ;
-- le client a déjà répondu (ou passé) pour cette solution.
+- le client a déjà répondu (ou passé) pour cette solution, dans la fenêtre ou par le mail reçu à la solution.
+
+Le client qui a reçu le mail d'enquête et n'y a pas encore répondu a quand même la fenêtre : la première réponse
+compte, et le mail pas encore parti est annulé.
 
 Un même client ne répond qu'une fois par solution : si le ticket est rouvert puis résolu de nouveau, une nouvelle
 enquête peut accompagner la nouvelle solution.

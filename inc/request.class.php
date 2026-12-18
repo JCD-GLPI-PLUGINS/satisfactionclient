@@ -91,6 +91,7 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
     public static function reasons(): array
     {
         return [
+            'solved'    => 'Solution ajoutée',
             'client'    => 'Approuvé par le client',
             'approval'  => 'Approuvé par un autre',
             'autoclose' => 'Clôture automatique',
@@ -451,7 +452,15 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
         if (PluginSatisfactionclientSurvey::hasExistingAnswers($ticketId, $solutionId, $users_id)) {
             return false;
         }
+        // Mail préparé à la solution et pas encore rempli : la fenêtre est proposée aussi, la première réponse gagne.
+        if (self::mailWaiting($ticketId, $solutionId, $users_id)) {
+            return true;
+        }
         if (self::existsFor($ticketId, $solutionId, $users_id, '')) {
+            return false;
+        }
+        // Enquête par mail active pour ce client : son tour a été décidé à la solution (pas son tour).
+        if (self::mailCovers($users_id)) {
             return false;
         }
         return self::isTurn($users_id, '');
@@ -481,8 +490,19 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
             'date_answered'    => $status === 'answered' ? $now : null,
             'date_mod'         => $now,
         ]);
+        $requestId = (int) $DB->insertId();
+        // Réponse (ou « Passer ») dans la fenêtre : l'enquête par mail de la même solution n'a plus lieu d'être.
+        $where = ['tickets_id' => (int) $ticket->getID(), 'users_id' => $users_id, 'channel' => 'mail', 'status' => ['pending', 'sent']];
+        if ($solutionId > 0) {
+            $where['itilsolutions_id'] = $solutionId;
+        }
+        $DB->update(
+            self::getTable(),
+            ['status' => 'cancelled', 'comment' => $status === 'answered' ? 'Répondu dans GLPI' : 'Passée dans GLPI', 'date_mod' => $now],
+            $where
+        );
         self::markProposed($users_id, '');
-        return (int) $DB->insertId();
+        return $requestId;
     }
 
     /** La note d'un jeu de réponses : la moyenne de ses questions « note » (voir averageRating). */
@@ -560,12 +580,14 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
     }
 
     /**
-     * Crochet item_update de Ticket. Un ticket qui passe à « Clos » :
-     * - approuvé par le client lui-même dans l'interface simplifiée : la fenêtre s'en charge (réponse ou « Passer »,
-     *   voir PluginSatisfactionclientSurvey::handleFollowupAdd) ; si elle ne s'est pas ouverte (pas son tour), le
-     *   ticket compte pour la fréquence ;
-     * - approuvé par quelqu'un d'autre, clos par GLPI après le délai de l'entité, ou passé à « Clos » par un
-     *   technicien : une enquête par mail est préparée pour chaque demandeur dont c'est le tour.
+     * Crochet item_update de Ticket, sur un changement de statut :
+     * - solution ajoutée (« Résolu », ou « Clos » d'un coup quand le délai de clôture de l'entité est à 0) : une
+     *   enquête par mail est préparée pour chaque demandeur dont c'est le tour, envoyée après « Envoi après » ;
+     * - solution refusée (le ticket quitte « Résolu » sans être clos) : le mail pas encore parti est annulé, le lien
+     *   déjà envoyé est désactivé ; la solution suivante déclenche une nouvelle enquête ;
+     * - « Clos » après « Résolu » (approbation, clôture automatique) : rien de plus, l'enquête est partie à la
+     *   solution. Le client qui approuve lui-même dans l'interface simplifiée a la fenêtre (voir windowWanted) ;
+     * - « Clos » directement, sans solution : mail si « Ticket clos par un technicien sans solution » est coché.
      */
     public static function handleTicketUpdate($item): void
     {
@@ -573,29 +595,39 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
             return;
         }
         try {
-            if (!in_array('status', (array) ($item->updates ?? []), true)) {
+            if (!in_array('status', (array) ($item->updates ?? []), true) || !empty($item->fields['is_deleted'])) {
                 return;
             }
-            if ((int) ($item->fields['status'] ?? 0) !== CommonITILObject::CLOSED) {
-                return;
-            }
-            if ((int) ($item->oldvalues['status'] ?? 0) === CommonITILObject::CLOSED || !empty($item->fields['is_deleted'])) {
-                return;
-            }
-
             $ticketId = (int) $item->getID();
-            $input = (array) ($item->input ?? []);
+            $new = (int) ($item->fields['status'] ?? 0);
+            $old = (int) ($item->oldvalues['status'] ?? 0);
             $origin = self::$closing[$ticketId] ?? ['auto' => false, 'accepted' => false];
             unset(self::$closing[$ticketId]);
+            $done = [CommonITILObject::SOLVED, CommonITILObject::CLOSED];
+
+            if ($old === CommonITILObject::SOLVED && !in_array($new, $done, true)) {
+                self::cancelForRefusedSolution($ticketId);
+                return;
+            }
+            if (!in_array($new, $done, true)) {
+                return;
+            }
+            $closingAfterSolution = $old === CommonITILObject::SOLVED && $new === CommonITILObject::CLOSED;
+            if (in_array($old, $done, true) && !$closingAfterSolution) {
+                return;
+            }
             // Entité exclue (réglage « Entités exclues ») : ni enquête, ni compte pour la fréquence.
             if (PluginSatisfactionclientConfig::isEntityExcluded((int) ($item->fields['entities_id'] ?? 0))) {
                 return;
             }
+            $input = (array) ($item->input ?? []);
             $approver = (int) (Session::getLoginUserID() ?: 0);
 
-            if (!empty($input['_accepted']) || $origin['accepted']) {
+            if ($new === CommonITILObject::CLOSED && (!empty($input['_accepted']) || $origin['accepted'])) {
+                // Le client approuve lui-même : si la fenêtre ne s'est pas ouverte, le ticket compte pour sa
+                // fréquence, sauf si son tour a déjà été décidé à la solution (enquête par mail).
                 if ($approver > 0 && Session::getCurrentInterface() === 'helpdesk' && self::isRequester($ticketId, $approver)) {
-                    if (empty($_POST['satisfactionclient_submit'])) {
+                    if (empty($_POST['satisfactionclient_submit']) && !self::mailCovers($approver)) {
                         $user = new User();
                         $email = $user->getFromDB($approver) ? (string) $user->getDefaultEmail() : '';
                         if ($email === '' || !PluginSatisfactionclientConfig::isExcluded($email)) {
@@ -604,18 +636,16 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
                     }
                     return;
                 }
-                $reason = 'approval';
-            } elseif (!empty($input['_auto_update']) || $origin['auto']) {
-                $reason = 'autoclose';
-            } else {
-                $reason = 'closed';
+            }
+            if ($closingAfterSolution) {
+                return;
             }
 
+            $reason = ($new === CommonITILObject::SOLVED || self::hasLiveSolution($ticketId)) ? 'solved' : 'closed';
             if (PluginSatisfactionclientConfig::getInt('mail_enabled') !== 1) {
                 return;
             }
-            $switch = ['approval' => 'mail_on_approval', 'autoclose' => 'mail_on_autoclose', 'closed' => 'mail_on_close'][$reason];
-            if (PluginSatisfactionclientConfig::getInt($switch) !== 1) {
+            if ($reason === 'closed' && PluginSatisfactionclientConfig::getInt('mail_on_close') !== 1) {
                 return;
             }
             if (PluginSatisfactionclientSurvey::getQuestions() === []) {
@@ -627,6 +657,58 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
             // Une enquête ne doit jamais empêcher un ticket de se clore.
             Toolbox::logInFile('php-errors', 'satisfactionclient handleTicketUpdate : ' . $e->getMessage() . "\n");
         }
+    }
+
+    /** Le ticket a une solution qui n'a pas été refusée (cas d'un ticket clos d'un coup par sa solution). */
+    private static function hasLiveSolution(int $ticketId): bool
+    {
+        $solution = new ITILSolution();
+        $solutionId = PluginSatisfactionclientSurvey::getLastSolutionId($ticketId);
+        return $solutionId > 0 && $solution->getFromDB($solutionId)
+            && (int) ($solution->fields['status'] ?? 0) !== CommonITILValidation::REFUSED;
+    }
+
+    /**
+     * Ce demandeur a reçu (ou attend) l'enquête par mail préparée à la solution : l'enquête par mail est active et
+     * son adresse peut la recevoir. Son tour a alors été décidé à la solution.
+     */
+    private static function mailCovers(int $users_id): bool
+    {
+        if (PluginSatisfactionclientConfig::getInt('mail_enabled') !== 1) {
+            return false;
+        }
+        $user = new User();
+        $email = $user->getFromDB($users_id) ? (string) $user->getDefaultEmail() : '';
+        return $email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) !== false
+            && !PluginSatisfactionclientConfig::isExcluded($email);
+    }
+
+    /** Une enquête par mail attend encore la réponse de ce demandeur pour cette solution (à envoyer ou envoyée). */
+    private static function mailWaiting(int $ticketId, int $solutionId, int $users_id): bool
+    {
+        $where = ['tickets_id' => $ticketId, 'users_id' => $users_id, 'channel' => 'mail', 'status' => ['pending', 'sent']];
+        if ($solutionId > 0) {
+            $where['itilsolutions_id'] = $solutionId;
+        }
+        return countElementsInTable(self::getTable(), $where) > 0;
+    }
+
+    /** Solution refusée : le mail pas encore parti est annulé, le lien déjà envoyé ne s'ouvre plus. */
+    private static function cancelForRefusedSolution(int $ticketId): void
+    {
+        global $DB;
+
+        $now = self::now();
+        $DB->update(
+            self::getTable(),
+            ['status' => 'cancelled', 'comment' => "Solution refusée avant l'envoi", 'date_mod' => $now],
+            ['tickets_id' => $ticketId, 'channel' => 'mail', 'status' => 'pending']
+        );
+        $DB->update(
+            self::getTable(),
+            ['status' => 'cancelled', 'comment' => 'Solution refusée : lien désactivé', 'date_mod' => $now],
+            ['tickets_id' => $ticketId, 'channel' => 'mail', 'status' => 'sent']
+        );
     }
 
     private static function isRequester(int $ticketId, int $users_id): bool
@@ -790,7 +872,7 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
             $DB->update(self::getTable(), ['status' => 'cancelled', 'comment' => 'Ticket supprimé avant l\'envoi', 'date_mod' => self::now()], ['id' => $id]);
             return [false, 'ticket supprimé'];
         }
-        if ((int) $ticket->fields['status'] !== CommonITILObject::CLOSED) {
+        if (!in_array((int) $ticket->fields['status'], [CommonITILObject::SOLVED, CommonITILObject::CLOSED], true)) {
             $DB->update(self::getTable(), ['status' => 'cancelled', 'comment' => 'Ticket rouvert avant l\'envoi', 'date_mod' => self::now()], ['id' => $id]);
             return [false, 'ticket rouvert'];
         }
@@ -1008,6 +1090,11 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
         }
         if ($row['status'] === 'expired') {
             self::render('Lien expiré', self::message('Ce lien a expiré.', 'Merci quand même de votre attention.'));
+            return;
+        }
+        if ($row['status'] === 'cancelled' && (int) $row['users_id'] > 0
+            && PluginSatisfactionclientSurvey::hasExistingAnswers((int) $row['tickets_id'], (int) $row['itilsolutions_id'], (int) $row['users_id'])) {
+            self::render('Merci', self::done('Votre réponse est déjà enregistrée.', 'Vous avez répondu dans GLPI. Merci pour votre retour.'));
             return;
         }
         $ticket = new Ticket();

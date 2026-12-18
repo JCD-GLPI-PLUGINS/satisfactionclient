@@ -1,6 +1,6 @@
 # Journal des changements
 
-## 1.0.2 — 2026-12-16
+## 1.0.2 — 2026-12-18
 
 **Plusieurs questions de type Note.** L'enquête peut maintenant poser plusieurs notes (par exemple *Rapidité*,
 *Qualité de la solution*, *Amabilité*) au lieu d'une seule.
@@ -14,6 +14,18 @@
   ramenées sur la plus grande échelle (1 reste 1, le maximum reste le maximum).
 - **Correction d'une réponse** : la note de l'enquête est recalculée sur toutes ses notes.
 - **Conditions** : inchangées, elles se règlent note par note.
+
+**Enquête par mail à la solution.** Le mail part dès que la solution est ajoutée au ticket (après « Envoi après »,
+compté à partir de la solution), et non plus à la clôture, qui peut venir plusieurs jours après.
+
+- Le client qui approuve ensuite lui-même dans GLPI a aussi la fenêtre, tant qu'il n'a pas répondu au mail : la
+  première réponse compte. Une réponse (ou « Passer ») dans la fenêtre annule le mail pas encore parti, et un lien
+  déjà reçu affiche *Votre réponse est déjà enregistrée*.
+- Solution refusée : le mail pas encore parti est annulé et le lien déjà envoyé ne s'ouvre plus ; la solution
+  suivante amène une nouvelle enquête.
+- Ticket passé à « Clos » sans solution : mail si *Aussi pour un ticket clos par un technicien sans solution* est
+  coché. Les cases *approuvé par un autre* et *clos automatiquement* disparaissent de la configuration.
+- Liste des enquêtes : nouvelle valeur *Solution ajoutée* dans la colonne **Clôture**.
 
 **Mise à jour** : remplacer le dossier `plugins/satisfactionclient`, puis « Mettre à jour » et « Activer » dans
 *Configuration › Plugins*. La seule modification de la base : la colonne `rating` des enquêtes passe d'un entier à

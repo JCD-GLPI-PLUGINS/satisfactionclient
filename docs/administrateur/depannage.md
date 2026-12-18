@@ -22,20 +22,22 @@ Elle ne s'affiche que si **toutes** ces conditions sont remplies :
    à approuver) ;
 4. au moins une question est **active** ;
 5. c'est **son tour** (fréquence), son entité n'est pas **exclue**, l'adresse de son compte n'est pas d'un **domaine
-   exclu**, et il n'a pas déjà répondu ou passé pour cette solution.
+   exclu**, et il n'a pas déjà répondu ou passé pour cette solution (fenêtre ou mail). Avec l'enquête par mail
+   active, son tour se décide à la solution : la fenêtre s'ouvre s'il a un mail d'enquête **À envoyer** ou
+   **Envoyée** pour cette solution.
 
-Un technicien qui approuve depuis l'interface standard ne voit pas la fenêtre : c'est le mail qui prend le relais,
-si l'enquête par mail est activée.
+Un technicien qui approuve depuis l'interface standard ne voit pas la fenêtre : le client a reçu le mail à la
+solution, si l'enquête par mail est activée.
 
 ## Aucun mail ne part
 
 | Ce que montre la liste | Cause | Que faire |
 |---|---|---|
-| Aucune ligne pour le ticket | Enquête par mail désactivée, cas de clôture non coché, pas le tour du client, entité ou domaine exclu, demandeur sans adresse | Vérifier les [réglages](reglages.md) |
+| Aucune ligne pour le ticket | Pas encore de solution, enquête par mail désactivée, pas le tour du client, entité ou domaine exclu, demandeur sans adresse ; ticket clos sans solution et case *Aussi pour un ticket clos par un technicien sans solution* non cochée | Vérifier les [réglages](reglages.md) |
 | **À envoyer** depuis longtemps | Notifications de GLPI coupées, ou tâche **sendsurveys** arrêtée | **Configuration → Notifications** ; **Configuration → Actions automatiques** |
 | **Envoyée** | Le mail est parti dans la file de GLPI | **Administration → File d'attente des notifications**, `mail-error.log` |
 | **Non envoyée** | La file de GLPI a refusé le mail (adresse d'envoi manquante…) | Lire **Détail** |
-| **Annulée** | Ticket rouvert (ou supprimé) avant l'envoi, ou envoi annulé à la main | Rien : c'est voulu |
+| **Annulée** | Solution refusée, ticket rouvert (ou supprimé) avant l'envoi, client qui a répondu dans la fenêtre de GLPI, ou envoi annulé à la main | Rien : c'est voulu |
 
 Sur un GLPI d'essai sans mails, **Actions → Envoyer maintenant** affiche le lien, à transmettre à la main.
 
