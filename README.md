@@ -6,18 +6,17 @@
 >
 > Guide utilisateur pas à pas, guide administrateur et documentation développeur, avec des captures.
 
-Satisfaction client est un plugin pour GLPI qui demande son avis au client **quand son ticket est clos** : une
-courte enquête (note, oui / non, commentaire) s'ouvre quand il **approuve lui-même la solution**, et, quand le ticket
-est clos autrement (par un technicien, ou par GLPI après le délai de l'entité), il reçoit **un mail avec un lien qui
-s'ouvre sans compte GLPI**. Les réponses sont rangées avec le ticket, et une condition peut prévenir un responsable
-par mail quand une note est basse.
+Satisfaction client est un plugin pour GLPI qui demande son avis au client **quand son ticket est résolu** : dès la
+solution, il reçoit **un mail avec un lien qui s'ouvre sans compte GLPI**, et une courte enquête (note, oui / non,
+commentaire) s'ouvre aussi quand il **approuve lui-même la solution** dans GLPI, s'il n'a pas déjà répondu. Les
+réponses sont rangées avec le ticket, et une condition peut prévenir un responsable par mail quand une note est basse.
 
 ![L'enquête, au moment d'approuver la solution](docs/images/enquete.png)
 
 ## Ce que fait le plugin
 
 - **Enquête à l'approbation** : dans l'interface simplifiée, au clic sur *Approuver* ; « Passer » permis ou non.
-- **Enquête par mail** : à la clôture par un technicien, automatique ou directe, un lien personnel par demandeur,
+- **Enquête par mail** : dès la solution (après le délai réglé), un lien personnel par demandeur,
   sans compte, lisible sur téléphone, une seule réponse.
 - **Quand demander l'avis** : fréquence par client (le premier ticket, puis un sur X), domaines et entités exclus.
 - **Questions au choix** : note, oui/non, texte court ou long, nombre, date, courriel ; ordre par glisser-déposer.

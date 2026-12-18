@@ -37,8 +37,9 @@ fictif et des tickets fictifs :
 1. fenêtre : contrôle des questions obligatoires, note basse → commentaire obligatoire, réponses et suivi
    d'approbation enregistrés ;
 2. fréquence 1 sur 2 : le deuxième ticket s'approuve sans fenêtre, le troisième la rouvre ; **Passer** ;
-3. les cinq clôtures : client, technicien, clôture automatique (rejouée par `Ticket::update(['status' => CLOSED,
-   '_auto_update' => true])`), clôture directe, demandeur sans compte, domaine exclu, entité exclue ;
+3. la solution prépare le mail ; le client qui approuve avant d'y répondre a la fenêtre, et sa réponse annule le
+   mail ; solution refusée (mail annulé), nouvelle solution (nouvelle enquête) ; clôture directe sans solution ;
+   demandeur sans compte, domaine exclu, entité exclue ;
 4. **Envoyer maintenant** (lien affiché), page du mail au téléphone, réponse unique, refus serveur d'une réponse
    incomplète ou hors échelle, liens faux ;
 5. onglet du ticket : corriger, supprimer, lignes d'historique ; liste, fiche ; rendu du modèle de mail ;

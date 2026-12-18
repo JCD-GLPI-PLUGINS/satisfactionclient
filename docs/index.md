@@ -6,12 +6,12 @@ permalink: /
 
 # Satisfaction client
 
-Satisfaction client est un plugin pour GLPI qui demande son avis au client **quand son ticket est clos** :
+Satisfaction client est un plugin pour GLPI qui demande son avis au client **quand son ticket est résolu** :
 
-- **le client approuve lui-même la solution** dans l'interface simplifiée : une courte enquête s'ouvre au clic sur
-  **Approuver** ;
-- **le ticket est clos autrement** (approuvé par un technicien, clos automatiquement par GLPI, passé à « Clos ») :
-  le client reçoit **un mail avec un lien** qui ouvre la même enquête, **sans compte GLPI**.
+- **dès la solution**, le client reçoit **un mail avec un lien** qui ouvre l'enquête, **sans compte GLPI** (envoi
+  après le délai réglé) ;
+- **le client approuve lui-même la solution** dans l'interface simplifiée : la même enquête s'ouvre au clic sur
+  **Approuver**, s'il n'a pas déjà répondu au mail. La première réponse compte.
 
 Les réponses sont rangées avec le ticket. Le technicien les lit dans l'onglet **Satisfaction** du ticket, le
 responsable dans le plugin **Statistiques**, et une condition peut prévenir un responsable par mail quand une note
@@ -31,9 +31,9 @@ est basse.
 
 ```mermaid
 flowchart LR
-    A["Ticket résolu"] --> B{"Qui clôt ?"}
-    B -->|"le client approuve<br/>(interface simplifiée)"| C["Fenêtre d'enquête"]
-    B -->|"un technicien approuve,<br/>GLPI clôt après X jours,<br/>ou passage à « Clos »"| D["Mail au client<br/>lien sans compte"]
+    A["Solution ajoutée<br/>(ticket résolu)"] --> D["Mail au client<br/>lien sans compte"]
+    A --> B{"Le client approuve<br/>dans GLPI ?"}
+    B -->|"oui, pas encore répondu<br/>(interface simplifiée)"| C["Fenêtre d'enquête"]
     C --> E["Réponses rangées<br/>avec le ticket"]
     D --> E
     E --> F["Onglet Satisfaction<br/>du ticket"]
@@ -42,7 +42,7 @@ flowchart LR
 ```
 
 Ce qui décide si une enquête est proposée : la **fréquence** (une enquête au premier ticket d'un client, puis un
-ticket sur X), les **domaines** et les **entités exclus**, et les cas de clôture choisis par l'administrateur. Voir
+ticket sur X), les **domaines** et les **entités exclus**, et le délai d'envoi du mail. Voir
 [Quand demander l'avis](administrateur/reglages.md).
 
 ## Versions

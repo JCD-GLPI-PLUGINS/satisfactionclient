@@ -10,17 +10,19 @@ nav_order: 6
 
 La fenêtre ne s'ouvre que dans l'**interface simplifiée**, pour un ticket **résolu** que le client peut **approuver**,
 et seulement si c'est son tour (**fréquence**), si ni son entité ni son domaine ne sont **exclus**, et s'il n'a pas
-déjà répondu pour cette solution. Sinon, **Approuver** approuve directement.
+déjà répondu pour cette solution, dans la fenêtre ou par le mail reçu à la solution. Sinon, **Approuver** approuve
+directement.
 
 ## Le client n'a pas reçu de mail.
 
 Vérifiez dans **Assistance → Enquêtes de satisfaction** :
 
-- aucune ligne pour ce ticket : l'enquête par mail est désactivée, ce cas de clôture n'est pas coché, ce n'était
-  pas son tour, son entité ou son domaine est exclu, ou le demandeur n'a pas d'adresse ;
+- aucune ligne pour ce ticket : pas encore de solution, l'enquête par mail est désactivée, ce n'était pas son
+  tour, son entité ou son domaine est exclu, ou le demandeur n'a pas d'adresse ;
 - **À envoyer** : la tâche automatique ne l'a pas encore traitée (délai d'envoi, ou notifications de GLPI coupées) ;
 - **Envoyée** : le mail est parti ; voir **Administration → File d'attente des notifications** ;
-- **Annulée** : le ticket a été rouvert avant l'envoi.
+- **Annulée** : la solution a été refusée ou le ticket rouvert avant l'envoi, ou le client a déjà répondu dans la
+  fenêtre de GLPI.
 
 ## Le client a fermé la fenêtre de l'enquête.
 

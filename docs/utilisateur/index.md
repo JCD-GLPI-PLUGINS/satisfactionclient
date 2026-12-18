@@ -15,7 +15,7 @@ client, et où les équipes retrouvent et suivent ses réponses.
 | Où | Qui | Quoi |
 |---|---|---|
 | Ticket résolu, interface simplifiée | Client | La fenêtre d'enquête, au clic sur **Approuver** |
-| Mail reçu à la clôture | Client | Le bouton **Donner mon avis**, qui s'ouvre sans compte |
+| Mail reçu à la solution | Client | Le bouton **Donner mon avis**, qui s'ouvre sans compte |
 | Ticket, onglet **Satisfaction** | Technicien, responsable | Les réponses du client ; les corriger ou les supprimer selon les droits |
 | **Assistance → Enquêtes de satisfaction** | Responsable | Toutes les enquêtes proposées : envoyées, répondues, expirées… |
 | Plugin **Statistiques**, onglet **Stats satisfaction** | Responsable | Notes moyennes, taux de réponse, classements, derniers commentaires |
@@ -24,8 +24,8 @@ client, et où les équipes retrouvent et suivent ses réponses.
 
 | Mot | Sens |
 |---|---|
-| **Enquête** | Les questions posées au client pour un ticket clos : une fenêtre, ou un lien reçu par mail. |
-| **Canal** | *Fenêtre à l'approbation* (le client approuve lui-même) ou *Mail* (le ticket a été clos autrement). |
+| **Enquête** | Les questions posées au client pour un ticket résolu : une fenêtre, ou un lien reçu par mail. |
+| **Canal** | *Fenêtre à l'approbation* (le client approuve lui-même) ou *Mail* (envoyé à la solution). |
 | **Fréquence** | Une enquête au premier ticket d'un client, puis un ticket sur X : le client n'est pas sollicité à chaque fois. |
 | **Passer** | Bouton de la fenêtre, s'il est permis : le client approuve la solution sans répondre. |
 | **Condition** | Règle posée sur une question : l'afficher, la masquer, la rendre obligatoire, ou prévenir un responsable par mail. |
@@ -44,7 +44,7 @@ s'ouvre sans compte.
 ## Les pages de ce guide
 
 1. [Répondre dans la fenêtre](repondre.md) : le client approuve la solution
-2. [Répondre par mail](repondre-mail.md) : le lien reçu à la clôture
+2. [Répondre par mail](repondre-mail.md) : le lien reçu à la solution
 3. [L'onglet Satisfaction du ticket](onglet-ticket.md) : lire, corriger, supprimer
 4. [Suivre les enquêtes](enquetes.md) : la liste des enquêtes envoyées
 5. [Retrouver les résultats](resultats.md) : Statistiques et mails des conditions

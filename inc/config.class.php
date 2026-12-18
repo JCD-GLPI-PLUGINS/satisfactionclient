@@ -19,6 +19,7 @@ class PluginSatisfactionclientConfig
     public const COLUMNS = [
         // Enquête par mail : coupée tant que l'administrateur ne l'a pas activée (aucun mail ne part après la mise à jour).
         'mail_enabled'             => ['tinyint NOT NULL DEFAULT 0', 0],
+        // mail_on_approval et mail_on_autoclose ne servent plus depuis 1.0.2 (le mail part à la solution) ; gardés tels quels.
         'mail_on_approval'         => ['tinyint NOT NULL DEFAULT 1', 1],
         'mail_on_autoclose'        => ['tinyint NOT NULL DEFAULT 1', 1],
         'mail_on_close'            => ['tinyint NOT NULL DEFAULT 1', 1],
@@ -163,8 +164,6 @@ class PluginSatisfactionclientConfig
 
         self::update([
             'mail_enabled'             => !empty($post['mail_enabled']) ? 1 : 0,
-            'mail_on_approval'         => !empty($post['mail_on_approval']) ? 1 : 0,
-            'mail_on_autoclose'        => !empty($post['mail_on_autoclose']) ? 1 : 0,
             'mail_on_close'            => !empty($post['mail_on_close']) ? 1 : 0,
             'frequency'                => $frequency,
             'send_delay'               => $delay,

@@ -6,8 +6,8 @@ nav_order: 4
 
 # Quand demander l'avis
 
-**Où :** **Configuration → Plugins → Satisfaction client**, les trois cartes du haut, puis **Enregistrer les
-réglages**. Les explications de chaque champ sont dans les bulles **(i)**.
+**Où :** **Configuration → Plugins → Satisfaction client**, les trois cartes du haut, puis **Sauvegarder**.
+Les explications de chaque champ sont dans les bulles **?**.
 
 ![Les réglages de l'enquête](../images/admin_reglages.png)
 
@@ -15,27 +15,40 @@ réglages**. Les explications de chaque champ sont dans les bulles **(i)**.
 
 ```mermaid
 flowchart TD
-    A["Ticket clos"] --> B{"Entité exclue ?"}
+    A["Solution ajoutée au ticket"] --> B{"Entité exclue ?"}
     B -->|oui| Z["Pas d'enquête"]
-    B -->|non| C{"Le client approuve lui-même<br/>(interface simplifiée) ?"}
-    C -->|oui| D{"Son tour ?<br/>(fréquence)"}
-    D -->|oui| E["Fenêtre"]
-    D -->|non| Y["Approbation directe<br/>le ticket compte pour la suite"]
-    C -->|non| F{"Enquête par mail activée<br/>et ce cas coché ?"}
-    F -->|non| Z
+    B -->|non| F{"Enquête par mail activée ?"}
     F -->|oui| G["Chaque demandeur<br/>avec une adresse"]
     G --> H{"Domaine exclu ?<br/>Déjà répondu ?"}
     H -->|oui| Z
-    H -->|non| I{"Son tour ?"}
+    H -->|non| I{"Son tour ?<br/>(fréquence)"}
     I -->|non| Y2["Pas de mail<br/>le ticket compte pour la suite"]
-    I -->|oui| J["Mail préparé<br/>envoyé par la tâche automatique"]
+    I -->|oui| J["Mail préparé<br/>envoyé après « Envoi après »"]
+    F -->|non| C{"Le client approuve lui-même<br/>(interface simplifiée) ?"}
+    C -->|oui| D{"Son tour ?"}
+    D -->|oui| E["Fenêtre"]
+    D -->|non| Y["Approbation directe<br/>le ticket compte pour la suite"]
+    C -->|non| Z
 ```
+
+L'enquête se décide **à la solution** : le client n'attend pas l'approbation ni la clôture automatique, qui peut
+venir plusieurs jours après. L'approbation et la clôture qui suivent n'envoient rien de plus.
+
+- **Le client approuve lui-même dans l'interface simplifiée** alors qu'il a reçu (ou va recevoir) le mail : la
+  fenêtre s'ouvre quand même, tant qu'il n'a pas répondu au mail. **La première réponse compte** : une réponse dans
+  la fenêtre (ou **Passer**) annule le mail pas encore parti, et un lien déjà reçu affiche *Votre réponse est déjà
+  enregistrée* ; une réponse par mail ferme la fenêtre pour cette solution.
+- **Demandeur sans adresse, ou enquête par mail coupée** : la fenêtre seule, à l'approbation, selon la fréquence.
+- **Solution refusée** (le ticket repart en cours) : le mail pas encore parti est annulé et le lien déjà envoyé ne
+  s'ouvre plus. La solution suivante déclenche une nouvelle enquête.
+- **Ticket passé à « Clos » sans solution** : mail seulement si *Aussi pour un ticket clos par un technicien sans
+  solution* est coché.
 
 ## Carte « Quand demander l'avis »
 
 | Réglage | Effet |
 |---|---|
-| **Fréquence par client** : *1 ticket sur X* | Le premier ticket clos d'un client reçoit une enquête, puis un ticket sur X. **Vaut pour la fenêtre et pour le mail** : un même client n'est pas sollicité à chaque ticket. 1 = à chaque ticket. Le compteur est tenu par client (compte GLPI, ou adresse pour un demandeur sans compte). |
+| **Fréquence par client** | Le premier ticket résolu d'un client reçoit une enquête, puis un ticket sur X. **Vaut pour la fenêtre et pour le mail** : un même client n'est pas sollicité à chaque ticket. 1 = à chaque ticket. Le compteur est tenu par client (compte GLPI, ou adresse pour un demandeur sans compte). |
 | **Domaines exclus** | Les adresses de ces domaines (et de leurs sous-domaines) ne reçoivent jamais d'enquête : comptes internes, techniciens demandeurs de leurs propres tickets. Par défaut : `jcd-groupe.fr, pclease.fr`. |
 | **Entités exclues** | Sélection de plusieurs entités : leurs tickets, **sous-entités comprises**, ne déclenchent jamais d'enquête, ni fenêtre ni mail, et ne comptent pas pour la fréquence. |
 
@@ -43,17 +56,17 @@ flowchart TD
 
 | Réglage | Effet |
 |---|---|
-| **Réponse obligatoire pour approuver** | (par défaut) Le client répond pour approuver ; **Annuler** n'approuve pas. |
-| **Le client peut passer** | Un bouton **Passer** approuve la solution sans répondre. L'enquête est notée **Passée** ; aucun mail ne suit. |
+| **Autoriser le client à passer la question** | Cochée : un bouton **Passer** approuve la solution sans répondre ; l'enquête est notée **Passée** et le mail de la même solution est annulé. Décochée (par défaut) : le client répond pour approuver, **Annuler** n'approuve pas. |
 
 ## Carte « Enquête par mail »
 
-L'interrupteur **Activée** ouvre l'envoi. Il est **coupé après l'installation et la mise à jour**.
+La case **Activer l'enquête par mail** permet l'envoi. Elle est **décochée après l'installation**.
 
 | Réglage | Effet |
 |---|---|
-| **Quand le ticket est clos** | Les cas qui envoient le mail : *approuvé par un autre que le client*, *clos automatiquement par GLPI* (délai de clôture de l'entité), *passé à « Clos » par un technicien*. |
-| **Envoi après** | Délai entre la clôture et l'envoi, en heures. 0 = au passage suivant de la tâche automatique. Si le ticket est rouvert entre-temps, l'envoi est annulé. |
+| **Quand part le mail** | À la **solution** du ticket : statut *Résolu*, ou *Clos* d'un coup quand le délai de clôture de l'entité est à 0. Dans la liste des enquêtes, la colonne **Clôture** indique *Solution ajoutée*. |
+| **Aussi pour un ticket clos par un technicien sans solution** | Un ticket passé à « Clos » sans solution reçoit aussi le mail (*Clôture directe*). |
+| **Envoi après** | Délai entre la solution et l'envoi, en heures. 0 = au passage suivant de la tâche automatique (toutes les 5 minutes). Si la solution est refusée ou le ticket rouvert entre-temps, l'envoi est annulé. |
 | **Lien valable** | Durée de validité du lien, en jours (30 par défaut). Ensuite l'enquête passe **Expirée**. |
 | **Modèle de notification** | Le modèle de GLPI utilisé pour le mail (voir ci-dessous). |
 

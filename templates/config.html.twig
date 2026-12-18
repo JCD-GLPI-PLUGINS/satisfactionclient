@@ -52,17 +52,11 @@
          <div class="card-body">
             <div class="row">
                {{ fields.checkboxField('mail_enabled', mail_enabled, 'Activer l’enquête par mail', {
-                  helper: 'Chaque demandeur reçoit un lien personnel qui s’ouvre sans compte GLPI.',
+                  helper: 'Le mail part quand la solution est ajoutée au ticket : chaque demandeur reçoit un lien personnel qui s’ouvre sans compte GLPI.',
                }) }}
-               {% for name, label in {
-                   mail_on_approval: 'Ticket approuvé par un autre que le client',
-                   mail_on_autoclose: 'Ticket clos automatiquement par GLPI',
-                   mail_on_close: 'Ticket clos par un technicien',
-               } %}
-                   {{ fields.checkboxField(name, mail_events[name], label) }}
-               {% endfor %}
+               {{ fields.checkboxField('mail_on_close', mail_events['mail_on_close'], 'Aussi pour un ticket clos par un technicien sans solution') }}
                {{ fields.numberField('send_delay', send_delay, 'Envoi après (heures)', {
-                  id: 'sc_delay', min: 0, max: 720, helper: '0 = au passage suivant de la tâche automatique.',
+                  id: 'sc_delay', min: 0, max: 720, helper: 'Compté à partir de la solution. 0 = au passage suivant de la tâche automatique.',
                }) }}
                {{ fields.numberField('link_days', link_days, 'Lien valable (jours)', {id: 'sc_days', min: 1, max: 365}) }}
                {{ fields.dropdownField('NotificationTemplate', 'notificationtemplates_id', notification_template, 'Modèle de notification', {
