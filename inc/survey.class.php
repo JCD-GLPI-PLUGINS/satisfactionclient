@@ -772,29 +772,34 @@ JAVASCRIPT;
         }
 
         $ticketId = (int) $ticket->getID();
-        $ticketName = (string) ($ticket->fields['name'] ?? '');
-        $entityLabel = Dropdown::getDropdownName('glpi_entities', (int) ($ticket->fields['entities_id'] ?? 0));
-        $ticketLink = rtrim((string) ($CFG_GLPI['url_base'] ?? ''), '/') . '/front/ticket.form.php?id=' . $ticketId;
+        $entity = Dropdown::getDropdownName('glpi_entities', (int) ($ticket->fields['entities_id'] ?? 0));
 
-        $subject = sprintf('[Satisfaction] Ticket #%d - condition déclenchée', $ticketId);
-
+        $display = static fn(string $key): string => self::formatAnswerValue(
+            $answers[$key] ?? '',
+            $questionMap[$key]['type'] ?? '',
+            (int) ($questionMap[$key]['scale'] ?? 0)
+        );
+        $rows = [];
         $lines = [];
-        $lines[] = 'Ticket : #' . $ticketId . ' ' . $ticketName;
-        if ($entityLabel !== '') {
-            $lines[] = 'Entité : ' . $entityLabel;
+        foreach (array_keys($answers) as $key) {
+            $label = (string) ($questionMap[$key]['label'] ?? $key);
+            $value = $display((string) $key);
+            $rows[] = [htmlspecialchars($label, ENT_QUOTES), nl2br(htmlspecialchars($value, ENT_QUOTES))];
+            $lines[] = '- ' . $label . ' : ' . $value;
         }
-        $lines[] = 'Lien : ' . $ticketLink;
-        $lines[] = 'Demandeur : ' . $requesterLabel;
-        $lines[] = 'Technicien : ' . self::getUserDisplay($techId);
-        $lines[] = 'Réponse donnée : ' . ($channel === 'mail' ? 'par le lien reçu par mail' : "dans la fenêtre, à l'approbation");
-        $lines[] = '';
-        $lines[] = 'Réponses :';
+        $trigger = (string) ($rule['trigger'] ?? '');
 
-        foreach ($answers as $key => $value) {
-            $label = $questionMap[$key]['label'] ?? $key;
-            $displayValue = self::formatAnswerValue($value, $questionMap[$key]['type'] ?? '', (int) ($questionMap[$key]['scale'] ?? 0));
-            $lines[] = '- ' . $label . ' : ' . $displayValue;
-        }
+        [$subject, $html, $text] = PluginSatisfactionclientRequest::templateMail('alert', [
+            'ticket.id'               => (string) $ticketId,
+            'ticket.title'            => (string) ($ticket->fields['name'] ?? ''),
+            'ticket.entity'           => $entity !== '' ? $entity : '-',
+            'ticket.url'              => rtrim((string) ($CFG_GLPI['url_base'] ?? ''), '/') . '/front/ticket.form.php?id=' . $ticketId,
+            'satisfaction.demandeur'  => $requesterLabel,
+            'satisfaction.technicien' => self::getUserDisplay($techId),
+            'satisfaction.canal'      => $channel === 'mail' ? 'par le lien reçu par mail' : "dans la fenêtre, à l'approbation",
+            'satisfaction.question'   => (string) ($questionMap[$trigger]['label'] ?? $trigger),
+            'satisfaction.reponse'    => $display($trigger),
+        ], ['satisfaction.reponses' => [PluginSatisfactionclientMailtemplate::rows($rows), implode("\n", $lines)]]);
 
         // File d'attente des notifications de GLPI, envoi immédiat ; en cas d'échec, le mail reste en file
         // et GLPI le réessaie (tâche « queuednotification »). Une ligne par destinataire.
@@ -804,7 +809,8 @@ JAVASCRIPT;
             'entities_id' => (int) ($ticket->fields['entities_id'] ?? 0),
             'event'       => 'plugin_satisfactionclient_rule',
             'subject'     => $subject,
-            'text'        => implode(PHP_EOL, $lines),
+            'text'        => $text,
+            'html'        => $html,
             'to'          => array_map(static fn(string $recipient): array => [$recipient, ''], $recipients),
             'from'        => !empty($CFG_GLPI['admin_email']) ? [(string) $CFG_GLPI['admin_email'], ''] : null,
         ], true);

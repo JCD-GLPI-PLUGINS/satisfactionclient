@@ -13,13 +13,14 @@ nav_order: 1
 | `setup.php` | Version, bornes GLPI, crochets, page publique (`Firewall`, chemin sans état), classes à onglets, menu. |
 | `hook.php`, `sql/install.php` | Installation, mise à jour (même code, sans perte) et désinstallation. |
 | `inc/survey.class.php` | `PluginSatisfactionclientSurvey` : fenêtre et son script, rendu commun des questions (fenêtre et page), conditions côté serveur, enregistrement des réponses, mails des conditions. |
-| `inc/request.class.php` | `PluginSatisfactionclientRequest` : enquêtes proposées (liste native), fréquence, solution et clôture du ticket, tâche `sendsurveys`, modèle de notification, page publique. |
+| `inc/request.class.php` | `PluginSatisfactionclientRequest` : enquêtes proposées (liste native), fréquence, solution et clôture du ticket, tâche `sendsurveys`, modèles de mails (`defaultTemplate()`, `mailDefs()`, `templateMail()`), page publique. |
 | `inc/answer.class.php` | `PluginSatisfactionclientAnswer` : onglet **Satisfaction** du ticket, corriger et supprimer des réponses. |
 | `inc/profile.class.php` | `PluginSatisfactionclientProfile` : droit `plugin_satisfactionclient_answer`, onglet des profils. |
 | `inc/question.class.php` | Questions : lecture, ajout, modification, ordre, contrôles (au moins une note active) ; échelle commune des notes (`commonScale`, `toScale`). |
 | `inc/rule.class.php` | Conditions (affichage, obligation, mail) et opérateurs. |
 | `inc/config.class.php` | Réglages (table `…_configs`, source unique `COLUMNS`) et entités exclues (configuration de GLPI). |
 | `inc/mailqueue.class.php` | Mail par la file des notifications de GLPI, repli en envoi direct. |
+| `inc/mailtemplate.class.php` | `PluginSatisfactionclientMailtemplate` : présentation des mails, suivi des modèles (à jour, livré avant, modifié), carte **Modèles de mails**, images en envoi direct. |
 | `front/config.form.php` | Page de configuration : réglages, texte, import / export, questions et conditions. |
 | `front/request.php`, `front/request.form.php` | Liste et fiche des enquêtes. |
 | `front/answer.form.php` | Corriger / supprimer depuis l'onglet du ticket. |

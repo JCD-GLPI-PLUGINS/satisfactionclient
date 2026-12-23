@@ -21,7 +21,12 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
 
     public const TPL_COMMENT = 'plugin:satisfactionclient';
     private const FREQ_TABLE = 'glpi_plugin_satisfactionclient_frequencies';
-    private const TPL_NAME = 'Satisfaction client : enquête par mail';
+
+    /** Mail => [nom de son modèle dans GLPI, réglage qui retient le modèle choisi]. */
+    private const TEMPLATES = [
+        'survey' => ['Satisfaction client : enquête par mail', 'notificationtemplates_id'],
+        'alert'  => ['Satisfaction client : réponse à suivre', 'notificationtemplates_id_alert'],
+    ];
 
     /** États dont la ligne se supprime de la liste (ménage) : pas de réponse rattachée. */
     public const PURGEABLE = ['skipped', 'expired', 'cancelled', 'failed', 'removed'];
@@ -899,7 +904,7 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
             $user = new User();
             $name = $user->getFromDB((int) $row['users_id']) ? (string) $user->getFriendlyName() : '';
         }
-        [$subject, $html, $text] = self::templateMail([
+        [$subject, $html, $text] = self::templateMail('survey', [
             'satisfaction.lien'         => $url,
             'satisfaction.validite'     => date('d/m/Y', strtotime($expire)),
             'satisfaction.destinataire' => $name,
@@ -929,64 +934,102 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
         return [false, $error];
     }
 
-    // ---- Modèle de notification ---------------------------------------------------------------------------
+    // ---- Modèles de mails --------------------------------------------------------------------------------
 
-    private static function frame(string $inner, string $foot): string
+    /**
+     * Texte d'un mail tel que le plugin le crée ; il se modifie ensuite dans Configuration › Notifications › Modèles de
+     * notifications. 'previous' : empreintes des textes livrés avant.
+     *
+     * @param string $key 'survey' (enquête, au client) ou 'alert' (condition remplie, en interne)
+     */
+    public static function defaultTemplate(string $key = 'survey'): array
     {
-        return '<div style="background:#f5f7fb;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#1d273b">'
-            . '<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #dadfe5;border-radius:8px;overflow:hidden">'
-            . '<div style="background:#2f3f64;color:#ffffff;padding:16px 24px;font-size:16px;font-weight:bold">Votre avis compte</div>'
-            . '<div style="padding:24px">' . $inner . '</div>'
-            . '<div style="padding:14px 24px;background:#f5f7fb;border-top:1px solid #dadfe5;color:#5b6270;font-size:12px">' . $foot . '</div>'
-            . '</div></div>';
+        if ($key === 'alert') {
+            $subject = '[Satisfaction] Ticket ###ticket.id## - condition déclenchée';
+            $previous = [];
+            $html = PluginSatisfactionclientMailtemplate::frame(
+                'Réponse à une enquête',
+                PluginSatisfactionclientMailtemplate::rows([
+                    ['Ticket', '##ticket.id## - ##ticket.title##'],
+                    ['Question', '##satisfaction.question##'],
+                    ['Réponse', '##satisfaction.reponse##'],
+                    ['Demandeur', '##satisfaction.demandeur##'],
+                    ['Technicien', '##satisfaction.technicien##'],
+                    ['Entité', '##ticket.entity##'],
+                    ['Répondu', '##satisfaction.canal##'],
+                ])
+                . PluginSatisfactionclientMailtemplate::p('<b>Toutes les réponses</b>')
+                . PluginSatisfactionclientMailtemplate::block('##satisfaction.reponses##')
+                . PluginSatisfactionclientMailtemplate::button('Ouvrir le ticket', '##ticket.url##')
+            );
+        } else {
+            $subject = 'Votre avis sur le ticket n° ##ticket.id## : ##ticket.title##';
+            $previous = ['955ebdc4b3b01712999a52db93e79e05e3541d77'];
+            $html = PluginSatisfactionclientMailtemplate::frame(
+                'Votre avis compte',
+                PluginSatisfactionclientMailtemplate::p('Bonjour,')
+                . PluginSatisfactionclientMailtemplate::p('Votre demande «&nbsp;<b>##ticket.title##</b>&nbsp;» (ticket ##ticket.id##) est terminée.')
+                . PluginSatisfactionclientMailtemplate::p('Pouvez-vous nous dire, en une minute, si vous êtes satisfait de notre intervention&nbsp;?')
+                . PluginSatisfactionclientMailtemplate::button('Donner mon avis', '##satisfaction.lien##')
+                . PluginSatisfactionclientMailtemplate::small('Lien personnel, valable jusqu\'au ##satisfaction.validite##. Merci pour votre retour.'),
+                'Ticket ##ticket.id## - ##ticket.entity##. ' . PluginSatisfactionclientMailtemplate::linkFoot('##satisfaction.lien##')
+            );
+        }
+        return ['subject' => $subject, 'html' => $html, 'text' => PluginSatisfactionclientMailtemplate::text($html), 'previous' => $previous];
     }
 
-    /** Le modèle tel qu'il est créé ; il se modifie ensuite dans Configuration › Notifications › Modèles de notifications. */
-    public static function defaultTemplate(): array
+    /** Modèles GLPI d'un mail : celui choisi dans les réglages s'il vient du plugin, puis ceux qui portent son nom. */
+    private static function templateIds(string $key): array
     {
-        return [
-            'subject' => 'Votre avis sur le ticket n° ##ticket.id## : ##ticket.title##',
-            'html'    => self::frame(
-                '<p style="margin:0 0 12px">Bonjour##IFsatisfaction.destinataire## ##satisfaction.destinataire####ENDIFsatisfaction.destinataire##,</p>'
-                . '<p style="margin:0 0 12px">Votre demande « <strong>##ticket.title##</strong> » (ticket n°&nbsp;##ticket.id##) est terminée.</p>'
-                . '<p style="margin:0 0 22px">Pouvez-vous nous dire, en une minute, si vous êtes satisfait de notre intervention&nbsp;?</p>'
-                . '<p style="margin:0 0 22px;text-align:center"><a href="##satisfaction.lien##" style="display:inline-block;padding:14px 30px;background:#fec95c;color:#1d273b;font-weight:bold;text-decoration:none;border-radius:6px">Donner mon avis</a></p>'
-                . '<p style="margin:0;color:#5b6270;font-size:13px">Lien personnel, valable jusqu\'au ##satisfaction.validite##. Merci pour votre retour.</p>',
-                'Ticket n°&nbsp;##ticket.id## - ##ticket.entity##. Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur&nbsp;:<br>##satisfaction.lien##'
-            ),
-            'text'    => "Bonjour##IFsatisfaction.destinataire## ##satisfaction.destinataire####ENDIFsatisfaction.destinataire##,\n\n"
-                . "Votre demande « ##ticket.title## » (ticket n° ##ticket.id##) est terminée.\n"
-                . "Pouvez-vous nous dire, en une minute, si vous êtes satisfait de notre intervention ?\n\n"
-                . "##satisfaction.lien##\n\n"
-                . "Lien personnel, valable jusqu'au ##satisfaction.validite##. Merci pour votre retour.\n\nTicket n° ##ticket.id## - ##ticket.entity##",
-        ];
-    }
-
-    /** Crée le modèle de notification (une fois) et le retient dans les réglages s'il n'y en a pas de choisi. */
-    public static function ensureTemplate(): void
-    {
-        $tpl = new NotificationTemplate();
-        $found = $tpl->find(['name' => self::TPL_NAME, 'comment' => self::TPL_COMMENT], [], 1);
-        $id = $found ? (int) array_key_first($found) : 0;
-        if ($id <= 0) {
-            $d = self::defaultTemplate();
-            $id = (int) $tpl->add(['name' => self::TPL_NAME, 'itemtype' => 'Ticket', 'comment' => self::TPL_COMMENT]);
-            if ($id > 0) {
-                (new NotificationTemplateTranslation())->add([
-                    'notificationtemplates_id' => $id,
-                    'language'                 => '',
-                    'subject'                  => $d['subject'],
-                    'content_text'             => $d['text'],
-                    'content_html'             => $d['html'],
-                ]);
+        [$name, $setting] = self::TEMPLATES[$key];
+        $chosen = PluginSatisfactionclientConfig::getInt($setting);
+        // Le modèle d'un autre mail du plugin, choisi ici, reste suivi avec le sien : « Reprendre » ne doit pas l'écraser.
+        $others = array_diff(array_column(self::TEMPLATES, 0), [$name]);
+        $ids = [];
+        foreach ((new NotificationTemplate())->find(['comment' => self::TPL_COMMENT], ['id ASC']) as $row) {
+            $id = (int) $row['id'];
+            if (in_array($row['name'], $others, true)) {
+                continue;
+            }
+            if ($id === $chosen) {
+                array_unshift($ids, $id);
+            } elseif ($row['name'] === $name) {
+                $ids[] = $id;
             }
         }
-        if ($id > 0 && PluginSatisfactionclientConfig::getInt('notificationtemplates_id') <= 0) {
-            PluginSatisfactionclientConfig::update(['notificationtemplates_id' => $id]);
-        }
+        return $ids;
     }
 
-    /** Le modèle de notification part avec le plugin. */
+    /** Tous les modèles de mails du plugin, avec leur texte actuel (carte « Modèles de mails », mise à jour). */
+    public static function mailDefs(): array
+    {
+        $defs = [];
+        foreach (self::TEMPLATES as $key => [$name]) {
+            foreach (self::templateIds($key) ?: [0] as $i => $id) {
+                $defs[$i === 0 ? $key : $key . '_' . $id] = ['id' => $id, 'label' => $i === 0 ? $name : "$name (n° $id)"]
+                    + self::defaultTemplate($key);
+            }
+        }
+        return $defs;
+    }
+
+    /**
+     * Installation et mise à jour : crée les modèles qui manquent, les retient dans les réglages s'il n'y en a pas de
+     * choisi (ou si celui choisi a été supprimé), et donne le texte actuel à ceux jamais modifiés.
+     */
+    public static function ensureTemplates(): void
+    {
+        foreach (self::TEMPLATES as $key => [$name, $setting]) {
+            $id = self::templateIds($key)[0]
+                ?? PluginSatisfactionclientMailtemplate::create($name, 'Ticket', self::TPL_COMMENT, self::defaultTemplate($key));
+            if ($id > 0 && !(new NotificationTemplate())->getFromDB(PluginSatisfactionclientConfig::getInt($setting))) {
+                PluginSatisfactionclientConfig::update([$setting => $id]);
+            }
+        }
+        PluginSatisfactionclientMailtemplate::upgrade(self::mailDefs());
+    }
+
+    /** Les modèles de notification partent avec le plugin. */
     public static function removeTemplate(): void
     {
         $tpl = new NotificationTemplate();
@@ -996,39 +1039,36 @@ class PluginSatisfactionclientRequest extends CommonDBTM implements \Glpi\Search
     }
 
     /**
-     * Sujet, corps HTML et corps texte d'après le modèle choisi dans les réglages (celui d'origine sinon).
+     * Sujet, corps HTML et corps texte d'un mail, d'après le modèle choisi dans les réglages (celui d'origine si ce
+     * modèle manque ou est vide).
      *
+     * @param array<string, string> $tags balises, échappées dans le HTML
+     * @param array<string, array{0: string, 1: string}> $blocks balises qui apportent leur propre HTML : [HTML, texte]
      * @return array{0: string, 1: string, 2: string}
      */
-    public static function templateMail(array $tags): array
+    public static function templateMail(string $key, array $tags, array $blocks = []): array
     {
-        global $DB;
-
-        $d = self::defaultTemplate();
+        $d = self::defaultTemplate($key);
         [$subject, $html, $text] = [$d['subject'], $d['html'], $d['text']];
-        $id = PluginSatisfactionclientConfig::getInt('notificationtemplates_id');
-        if ($id > 0) {
-            $row = null;
-            foreach ($DB->request(['FROM' => 'glpi_notificationtemplatetranslations', 'WHERE' => ['notificationtemplates_id' => $id], 'ORDER' => 'id ASC']) as $tr) {
-                if ($row === null || (string) $tr['language'] === '') {
-                    $row = $tr;
-                }
+        $row = PluginSatisfactionclientMailtemplate::translation(PluginSatisfactionclientConfig::getInt(self::TEMPLATES[$key][1]));
+        if ($row && trim((string) $row['subject']) !== '' && trim($row['content_html'] . $row['content_text']) !== '') {
+            $subject = (string) $row['subject'];
+            $h = (string) $row['content_html'];
+            if ($h !== '' && strpos($h, '<') === false && strpos($h, '&lt;') !== false) {
+                $h = html_entity_decode($h, ENT_QUOTES, 'UTF-8');
             }
-            if ($row && trim((string) $row['subject']) !== '') {
-                $subject = (string) $row['subject'];
-                $h = (string) $row['content_html'];
-                if ($h !== '' && strpos($h, '<') === false && strpos($h, '&lt;') !== false) {
-                    $h = html_entity_decode($h, ENT_QUOTES, 'UTF-8');
-                }
-                $text = trim((string) $row['content_text']) !== '' ? (string) $row['content_text'] : trim(strip_tags($h));
-                $html = $h !== '' ? $h : nl2br(htmlescape($text));
-            }
+            $text = trim((string) $row['content_text']) !== '' ? (string) $row['content_text'] : PluginSatisfactionclientMailtemplate::text($h);
+            $html = $h !== '' ? $h : nl2br(htmlescape($text));
         }
         $plain = [];
         $safe = [];
         foreach ($tags as $k => $v) {
             $plain['##' . $k . '##'] = (string) $v;
             $safe['##' . $k . '##'] = htmlspecialchars((string) $v, ENT_QUOTES);
+        }
+        foreach ($blocks as $k => [$blockHtml, $blockText]) {
+            $plain['##' . $k . '##'] = $blockText;
+            $safe['##' . $k . '##'] = $blockHtml;
         }
         return [
             trim((string) NotificationTemplate::process($subject, $plain)),

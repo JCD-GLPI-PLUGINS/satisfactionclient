@@ -31,8 +31,8 @@ réponses sont rangées avec le ticket, et une condition peut prévenir un respo
 
 | GLPI | Branche | Version du plugin | Étiquette |
 |---|---|---|---|
-| 12.0.x | `GLPI_12` | 1.0.2 | `satisfactionclient-1.0.2_glpi12` |
-| 11.0.x | `GLPI_11` | 1.0.2 | `satisfactionclient-1.0.2_glpi11` |
+| 12.0.x | `GLPI_12` | 1.0.3 | `satisfactionclient-1.0.3_glpi12` |
+| 11.0.x | `GLPI_11` | 1.0.3 | `satisfactionclient-1.0.3_glpi11` |
 
 Prenez la version qui correspond à votre GLPI : une version prévue pour une série de GLPI ne s'installe pas sur une autre.
 

@@ -15,7 +15,7 @@ nav_order: 2
 | `glpi_plugin_satisfactionclient_answers` | Une ligne par réponse à une question : `tickets_id`, `entities_id`, `users_id_requester` (0 pour un demandeur sans compte), `users_id_technician`, `itilsolutions_id`, `itilfollowups_id` (suivi d'approbation, 0 par mail), `question_key`, `question_label` (recopié au moment de la réponse), `answer_value` (ou `answer_text` pour un texte long), `date_answered`, `channel` (`window`, `mail`), `requests_id`. |
 | `glpi_plugin_satisfactionclient_requests` | Une ligne par enquête proposée : `tickets_id`, `entities_id`, `itilsolutions_id`, `users_id`, `email`, `channel`, `reason` (`client`, `approval`, `autoclose`, `closed`), `status`, `token_hash` (SHA-256 du jeton, unique), `rating` (decimal(5,2) : moyenne des notes de l'enquête, sur l'échelle commune — `PluginSatisfactionclientRequest::averageRating`), `scale` (cette échelle), `comment`, dates `date_creation`, `date_send` (envoi prévu), `date_sent`, `date_answered`, `date_expiration`, `date_mod`. |
 | `glpi_plugin_satisfactionclient_frequencies` | Compteur de la fréquence : `users_id` ou `email` (unique ensemble), `nb_since`, `date_last`, `date_mod`. |
-| `glpi_plugin_satisfactionclient_configs` | Une ligne : `intro_text`, et les réglages de `PluginSatisfactionclientConfig::COLUMNS` (`mail_enabled`, `mail_on_approval`, `mail_on_autoclose`, `mail_on_close`, `frequency`, `send_delay` en heures, `link_days`, `notificationtemplates_id`, `exclude_domains`, `allow_skip`). |
+| `glpi_plugin_satisfactionclient_configs` | Une ligne : `intro_text`, et les réglages de `PluginSatisfactionclientConfig::COLUMNS` (`mail_enabled`, `mail_on_approval`, `mail_on_autoclose`, `mail_on_close`, `frequency`, `send_delay` en heures, `link_days`, `notificationtemplates_id`, `notificationtemplates_id_alert`, `exclude_domains`, `allow_skip`). |
 
 Toutes les dates sont des TIMESTAMP ; la mise à jour convertit les deux colonnes DATETIME des anciennes versions
 (`answers.date_answered`, `rules.date_creation`).
@@ -41,9 +41,14 @@ Les **entités exclues** sont dans la configuration de GLPI (`glpi_configs`, con
 | Élément | Où |
 |---|---|
 | Droit `plugin_satisfactionclient_answer` (READ, UPDATE, PURGE) | `glpi_profilerights` |
-| Modèle de notification *Satisfaction client : enquête par mail* (`comment` = `plugin:satisfactionclient`) | `glpi_notificationtemplates`, `glpi_notificationtemplatetranslations` |
+| Modèles de notification *Satisfaction client : enquête par mail* et *Satisfaction client : réponse à suivre* (`comment` = `plugin:satisfactionclient`) | `glpi_notificationtemplates`, `glpi_notificationtemplatetranslations` |
 | Action automatique `sendsurveys` (300 s, mode CLI) | `glpi_crontasks` |
 | Colonnes de départ de la liste des enquêtes | `glpi_displaypreferences` |
+
+**Mise à jour des modèles** (`ensureTemplates()`) : un modèle est reconnu par son commentaire et son nom, ou parce qu'il est
+choisi dans les réglages. S'il est encore dans un texte livré avant (empreintes `previous` de `defaultTemplate()`), il
+reçoit le texte actuel, sur place ; sinon il est gardé. Quand un texte change, ajoutez l'empreinte de l'ancien à
+`previous` (`PluginSatisfactionclientMailtemplate::fingerprint()`).
 
 Le libellé de la question est recopié dans chaque réponse : renommer une question ne change pas les réponses passées.
 

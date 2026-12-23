@@ -49,8 +49,8 @@ ticket sur X), les **domaines** et les **entités exclus**, et le délai d'envoi
 
 | GLPI | Version du plugin | Branche |
 |---|---|---|
-| GLPI 11.0.x | 1.0.2 | `GLPI_11` |
-| GLPI 12.0.x | 1.0.2 | `GLPI_12` |
+| GLPI 11.0.x | 1.0.3 | `GLPI_11` |
+| GLPI 12.0.x | 1.0.3 | `GLPI_12` |
 
 Les écrans sont les mêmes dans les deux versions. Les captures de cette documentation viennent d'une instance de
 test : **toutes les données sont fictives** (clients, tickets, adresses, réponses).
