@@ -35,7 +35,7 @@ Pour qui reprend le code du plugin. Clé technique : `satisfactionclient` (dossi
 
 | Branche | GLPI | Version | Particularités |
 |---|---|---|---|
-| `GLPI_11` | 11.0.x | 1.0.2 | Branche par défaut ; `csrf_compliant`, jeton CSRF dans les formulaires, `include('../../../inc/includes.php')` en tête des pages `front/`, propriétés héritées sans type. |
-| `GLPI_12` | 12.0.x | 1.0.2 | Propriétés typées (`public static string $rightname`), pas de jeton CSRF, API de GLPI 12. |
+| `GLPI_11` | 11.0.x | 1.0.3 | Branche par défaut ; `csrf_compliant`, jeton CSRF dans les formulaires, `include('../../../inc/includes.php')` en tête des pages `front/`, propriétés héritées sans type. |
+| `GLPI_12` | 12.0.x | 1.0.3 | Propriétés typées (`public static string $rightname`), pas de jeton CSRF, API de GLPI 12. |
 
 Toute correction se fait sur les **deux** branches ; les fichiers `inc/` sont les mêmes, à la propriété typée près.

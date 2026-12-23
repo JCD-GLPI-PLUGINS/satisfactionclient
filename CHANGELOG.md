@@ -1,5 +1,20 @@
 # Journal des changements
 
+## 1.0.3 — 2026-12-23
+
+**Mails : un nouveau style, neutre et modifiable.**
+
+- **Enquête** : présentation plus simple, sans logo ni nom de société.
+- **Alerte sur une réponse** : elle a maintenant son modèle GLPI, *Satisfaction client : réponse à suivre*, et le mail est
+  mis en forme. Il cite la question et la réponse qui l'ont déclenché. Réglage **Modèle de l'alerte**.
+- **Logo ou texte à vous** : dans **Configuration → Notifications → Modèles de notifications**.
+- **Carte « Modèles de mails »** dans la configuration : chaque modèle est *À jour* ou *Modifié, texte conservé*, avec
+  un bouton pour reprendre celui du plugin.
+
+**Mise à jour** : remplacer le dossier `plugins/satisfactionclient`, puis « Mettre à jour » et « Activer » dans
+*Configuration › Plugins*. Un modèle jamais modifié reçoit le nouveau texte ; un modèle modifié est gardé. Un réglage est
+ajouté dans la base (`notificationtemplates_id_alert`).
+
 ## 1.0.2 — 2026-12-18
 
 **Plusieurs questions de type Note.** L'enquête peut maintenant poser plusieurs notes (par exemple *Rapidité*,

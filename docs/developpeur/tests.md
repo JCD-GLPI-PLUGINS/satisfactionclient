@@ -23,7 +23,8 @@ le dépôt, les mêmes contrôles se lancent à la main avant publication.
 
 | Règle | Contrôle |
 |---|---|
-| Installation | Pas de colonne DATETIME ; les tables des enquêtes et de la fréquence, les colonnes `channel` / `requests_id` des réponses et les réglages existent ; action automatique `sendsurveys`, droit `plugin_satisfactionclient_answer` et modèle de notification créés ; enquête par mail coupée au départ. |
+| Installation | Pas de colonne DATETIME ; les tables des enquêtes et de la fréquence, les colonnes `channel` / `requests_id` des réponses et les réglages existent ; action automatique `sendsurveys`, droit `plugin_satisfactionclient_answer` et modèles de notification créés ; enquête par mail coupée au départ. |
+| Modèles de mails | Neutres (ni logo, ni société, ni image), balises présentes ; ancien texte remplacé sur place, texte modifié gardé. |
 | Lecture sans effet | Plus d'ajout de colonne pendant la lecture des questions ou des conditions (seule l'installation le fait). |
 | Page publique | `public/survey.php` existe et ne demande pas de session. |
 | Lien du plugin | La documentation, plus `example.invalid`. |

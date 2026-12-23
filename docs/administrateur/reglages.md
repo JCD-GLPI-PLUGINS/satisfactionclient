@@ -68,7 +68,8 @@ La case **Activer l'enquête par mail** permet l'envoi. Elle est **décochée ap
 | **Aussi pour un ticket clos par un technicien sans solution** | Un ticket passé à « Clos » sans solution reçoit aussi le mail (*Clôture directe*). |
 | **Envoi après** | Délai entre la solution et l'envoi, en heures. 0 = au passage suivant de la tâche automatique (toutes les 5 minutes). Si la solution est refusée ou le ticket rouvert entre-temps, l'envoi est annulé. |
 | **Lien valable** | Durée de validité du lien, en jours (30 par défaut). Ensuite l'enquête passe **Expirée**. |
-| **Modèle de notification** | Le modèle de GLPI utilisé pour le mail (voir ci-dessous). |
+| **Modèle de notification** | Le modèle de GLPI utilisé pour l'enquête (voir ci-dessous). |
+| **Modèle de l'alerte** | Le modèle du mail envoyé quand une réponse remplit une [condition](configuration.md#les-conditions). |
 
 Sous la carte, une pastille dit si **les notifications de GLPI** sont actives ; coupées, rien ne part (les enquêtes
 restent **À envoyer**). Le lien **Enquêtes envoyées** ouvre la liste.
@@ -76,10 +77,22 @@ restent **À envoyer**). Le lien **Enquêtes envoyées** ouvre la liste.
 Chaque demandeur du ticket qui a une adresse reçoit son propre lien : un compte GLPI (son adresse, ou l'adresse
 saisie pour lui sur le ticket), ou une adresse seule (ticket créé depuis un mail).
 
-## Le modèle de mail
+## Les modèles de mails
 
-L'installation crée le modèle **Satisfaction client : enquête par mail** ; il se modifie dans **Configuration →
-Notifications → Modèles de notifications**, comme les modèles de GLPI. Balises disponibles :
+L'installation crée deux modèles, sans logo ni nom de société : **Satisfaction client : enquête par mail** (au client)
+et **Satisfaction client : réponse à suivre** (l'alerte, en interne). Ils se modifient dans **Configuration →
+Notifications → Modèles de notifications**.
+
+L'éditeur est celui de GLPI. Pour **ajouter un logo** : ouvrez le modèle, puis sa traduction, cliquez dans la case vide à
+gauche du titre, insérez l'image et réglez sa taille. Le mail l'emporte avec lui : rien à publier sur le web.
+
+La carte **Modèles de mails** de la configuration du plugin dit où en est chaque modèle :
+
+- **À jour** : c'est le texte du plugin ; une mise à jour du plugin le remplacera si ce texte change ;
+- **Modifié, texte conservé** : vous l'avez changé, aucune mise à jour n'y touche. **Reprendre le nouveau modèle**
+  remplace votre texte par celui du plugin (logo compris), après confirmation.
+
+Balises de l'enquête :
 
 | Balise | Contenu |
 |---|---|
@@ -94,6 +107,18 @@ connu. Le mail part de l'adresse d'envoi de GLPI pour l'entité du ticket, par l
 un envoi en échec est réessayé par GLPI.
 
 ![Le mail reçu par le client](../images/mail.png)
+
+Balises de l'alerte :
+
+| Balise | Contenu |
+|---|---|
+| `##satisfaction.question##`, `##satisfaction.reponse##` | La question de la condition, et la réponse du client. |
+| `##satisfaction.reponses##` | Toutes les réponses de l'enquête. |
+| `##satisfaction.demandeur##`, `##satisfaction.technicien##` | Le client et le technicien principal, avec leur adresse. |
+| `##satisfaction.canal##` | *Par le lien reçu par mail* ou *dans la fenêtre, à l'approbation*. |
+| `##ticket.id##`, `##ticket.title##`, `##ticket.entity##`, `##ticket.url##` | Le numéro, le titre, l'entité et l'adresse du ticket. |
+
+Sans modèle choisi, ou si le modèle est supprimé ou vide, le mail part avec le texte du plugin.
 
 ## La tâche automatique
 

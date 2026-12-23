@@ -114,6 +114,10 @@ function sc_current_timestamp(): string
     return $current;
 }
 
+if (PluginSatisfactionclientMailtemplate::handlePost(PluginSatisfactionclientRequest::mailDefs())) {
+    Html::redirect($config_url);
+}
+
 if (isset($_POST['export_config'])) {
     $export = [
         'version' => PLUGIN_SATISFACTIONCLIENT_VERSION,
@@ -349,6 +353,8 @@ foreach (['mail_on_close'] as $name) {
     'send_delay' => PluginSatisfactionclientConfig::getInt('send_delay'),
     'link_days' => PluginSatisfactionclientConfig::getInt('link_days'),
     'notification_template' => PluginSatisfactionclientConfig::getInt('notificationtemplates_id'),
+    'alert_template' => PluginSatisfactionclientConfig::getInt('notificationtemplates_id_alert'),
+    'mail_templates' => PluginSatisfactionclientMailtemplate::card(PluginSatisfactionclientRequest::mailDefs(), $config_url),
     'mail_on' => $mailOn,
     'requests_url' => PluginSatisfactionclientRequest::canView() ? PluginSatisfactionclientRequest::getSearchURL() : '',
     'intro_text' => $introText,

@@ -30,6 +30,8 @@ class PluginSatisfactionclientConfig
         // Validité du lien reçu par mail, en jours.
         'link_days'                => ['int NOT NULL DEFAULT 30', 30],
         'notificationtemplates_id' => ['int unsigned NOT NULL DEFAULT 0', 0],
+        // Modèle du mail envoyé quand une réponse remplit une condition (depuis 1.0.3).
+        'notificationtemplates_id_alert' => ['int unsigned NOT NULL DEFAULT 0', 0],
         'exclude_domains'          => ["varchar(255) NOT NULL DEFAULT 'jcd-groupe.fr, pclease.fr'", 'jcd-groupe.fr, pclease.fr'],
         // Fenêtre à l'approbation : 0 = réponse obligatoire pour approuver, 1 = le client peut passer.
         'allow_skip'               => ['tinyint NOT NULL DEFAULT 0', 0],
@@ -169,6 +171,7 @@ class PluginSatisfactionclientConfig
             'send_delay'               => $delay,
             'link_days'                => $days,
             'notificationtemplates_id' => max(0, (int) ($post['notificationtemplates_id'] ?? 0)),
+            'notificationtemplates_id_alert' => max(0, (int) ($post['notificationtemplates_id_alert'] ?? 0)),
             'exclude_domains'          => $domains,
             'allow_skip'               => !empty($post['allow_skip']) ? 1 : 0,
         ]);

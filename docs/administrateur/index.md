@@ -27,5 +27,5 @@ Après la mise à jour, **l'enquête par mail est désactivée** : aucun mail ne
 - [Installation et mise à jour](installation.md)
 - [Droits par profil](droits.md)
 - [Questions et conditions](configuration.md)
-- [Quand demander l'avis](reglages.md) : fréquence, domaines et entités exclus, « Passer », enquête par mail, modèle de mail
+- [Quand demander l'avis](reglages.md) : fréquence, domaines et entités exclus, « Passer », enquête par mail, modèles de mails
 - [Dépannage](depannage.md)

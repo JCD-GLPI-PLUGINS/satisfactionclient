@@ -63,6 +63,10 @@
                   condition: {itemtype: 'Ticket'},
                   helper: 'Se modifie dans Configuration › Notifications › Modèles de notifications.',
                }) }}
+               {{ fields.dropdownField('NotificationTemplate', 'notificationtemplates_id_alert', alert_template, 'Modèle de l’alerte', {
+                  condition: {itemtype: 'Ticket'},
+                  helper: 'Mail envoyé aux adresses d’une condition, quand une réponse la remplit.',
+               }) }}
             </div>
             <div class="alert {{ mail_on ? 'alert-info' : 'alert-warning' }} mb-0">
                {{ mail_on ? 'Notifications de GLPI actives' : 'Notifications de GLPI coupées : aucun mail ne part.' }}
@@ -80,6 +84,7 @@
 </div>
 
 <div class="container-fluid">
+   {{ mail_templates|raw }}
    <form method="post" action="{{ action }}">
       {% if csrf_token is defined %}{{ fields.hiddenField('_glpi_csrf_token', csrf_token) }}{% endif %}
       <div class="card mb-3">

@@ -2,7 +2,7 @@
 
 /**
  * Installation et mise à jour : le même code crée une base neuve et remet à niveau une base d'une version
- * précédente (tables et colonnes manquantes, dates en TIMESTAMP, droit, modèle de notification, tâche automatique).
+ * précédente (tables et colonnes manquantes, dates en TIMESTAMP, droit, modèles de mails, tâche automatique).
  * Rien n'est supprimé : questions, conditions, réglages et réponses restent.
  */
 class PluginSatisfactionclientInstall
@@ -228,7 +228,7 @@ SQL;
         $migration->executeMigration();
 
         PluginSatisfactionclientProfile::install();
-        PluginSatisfactionclientRequest::ensureTemplate();
+        PluginSatisfactionclientRequest::ensureTemplates();
         CronTask::register(PluginSatisfactionclientRequest::class, 'sendsurveys', 5 * MINUTE_TIMESTAMP, [
             'comment' => 'Satisfaction client : envoi des enquêtes par mail, expiration des liens',
             'mode'    => CronTask::MODE_EXTERNAL,

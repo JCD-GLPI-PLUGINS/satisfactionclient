@@ -11,7 +11,7 @@ nav_order: 1
 | Composant | GLPI 11 (branche `GLPI_11`) | GLPI 12 (branche `GLPI_12`) |
 |---|---|---|
 | GLPI | 11.0.x | 12.0.x |
-| Version du plugin | 1.0.2 | 1.0.2 |
+| Version du plugin | 1.0.3 | 1.0.3 |
 | PHP | 8.2 ou plus | 8.3 ou plus |
 | Enquête par mail | notifications par mail de GLPI actives, actions automatiques lancées par le cron du serveur | idem |
 | Facultatif | Plugin **Statistiques** (*stats*) 1.0.8, pour lire les résultats | Statistiques 1.0.8 |
@@ -28,7 +28,7 @@ L'installation crée :
 - trois questions par défaut : une note de 1 à 5, *La solution répond-elle à votre demande ?*, un commentaire ;
 - le texte d'introduction *Merci de noter le service.* ;
 - le droit **Satisfaction client** dans chaque profil (voir [Droits](droits.md)) ;
-- le modèle de notification **Satisfaction client : enquête par mail** ;
+- les modèles de notification **Satisfaction client : enquête par mail** et **Satisfaction client : réponse à suivre** ;
 - l'action automatique **sendsurveys** (toutes les 5 minutes).
 
 ## Mettre à jour
@@ -55,6 +55,9 @@ Tant que la mise à jour n'est pas lancée, GLPI affiche le plugin *À mettre à
 La mise à jour vers 1.0.2 (plusieurs questions *Note*) change une seule chose dans la base : la colonne de la note
 des enquêtes accepte une moyenne à deux décimales (4,33). Les notes déjà enregistrées restent telles quelles.
 
+La mise à jour vers 1.0.3 donne le nouveau texte au modèle de l'enquête **s'il n'a jamais été modifié**, et crée celui de
+l'alerte. Un modèle modifié est gardé (voir [Les modèles de mails](reglages.md#les-modèles-de-mails)).
+
 ## Avec le plugin Statistiques
 
 Mettez à jour **Statistiques** en même temps : depuis 1.0.0, il lit le canal des réponses et le taux de réponse, et
@@ -65,6 +68,6 @@ lit toujours les réponses, une question à la fois.
 ## Désinstaller
 
 **Configuration → Plugins → Désinstaller** supprime : les tables du plugin (questions, conditions, réglages,
-enquêtes, fréquence **et toutes les réponses des clients**), le droit des profils, le modèle de notification, la
+enquêtes, fréquence **et toutes les réponses des clients**), le droit des profils, les modèles de notification, la
 liste des entités exclues et l'action automatique. Exportez la configuration (voir
 [Questions et conditions](configuration.md#import-et-export)) si vous comptez la réutiliser.

@@ -3,7 +3,7 @@
  * Règles du plugin Satisfaction client vérifiées sur un vrai GLPI (base jetable de la CI, plugin installé et activé).
  *
  *  - installation : plus de colonne DATETIME (dépréciée par GLPI) ; sur une installation neuve, les dates sont des
- *    TIMESTAMP ; tables, colonnes, réglages, droit, tâche et modèle de l'enquête par mail ;
+ *    TIMESTAMP ; tables, colonnes, réglages, droit, tâche et modèles de mails (neutres, mise à jour prudente) ;
  *  - lecture sans effet (aucune colonne ajoutée en lisant) ; page publique de l'enquête ;
  *  - lien du plugin : la documentation, plus « example.invalid » ;
  *  - question par défaut et textes de l'interface accentués.
@@ -61,10 +61,31 @@ $check('installation : action automatique sendsurveys', countElementsInTable('gl
 $check('installation : droit du plugin dans les profils', countElementsInTable('glpi_profilerights', [
     'name' => 'plugin_satisfactionclient_answer',
 ]) > 0);
-$check('installation : modèle de notification', countElementsInTable('glpi_notificationtemplates', [
+$check('installation : modèles de notification', countElementsInTable('glpi_notificationtemplates', [
     'comment' => 'plugin:satisfactionclient',
-]) === 1);
+]) === 2);
 $check('installation : enquête par mail coupée au départ', PluginSatisfactionclientConfig::getInt('mail_enabled') === 0);
+
+// --- Modèles de mails --------------------------------------------------------------------------------------------
+$tags = [
+    'survey' => ['satisfaction.lien', 'satisfaction.validite', 'ticket.id', 'ticket.title', 'ticket.entity'],
+    'alert'  => ['ticket.id', 'ticket.title', 'ticket.entity', 'ticket.url', 'satisfaction.demandeur', 'satisfaction.technicien',
+        'satisfaction.canal', 'satisfaction.question', 'satisfaction.reponse', 'satisfaction.reponses'],
+];
+foreach (PluginSatisfactionclientRequest::mailDefs() as $key => $def) {
+    $check("mails : modèle « $key » à jour (neuf, ou ancien texte d'origine remplacé)", PluginSatisfactionclientMailtemplate::state($def) === 'current');
+    $check("mails : modèle « $key » neutre", !preg_match('/<img|https?:/i', $def['subject'] . $def['html'] . $def['text']));
+    foreach ($tags[$key] ?? [] as $tag) {
+        $check("mails : modèle « $key », balise $tag", str_contains($def['html'], "##$tag##") && str_contains($def['text'], "##$tag##"));
+    }
+    // Un texte livré avant est remplacé sur place, un texte modifié est gardé ; le modèle est ensuite remis en état.
+    $old = ['subject' => 'Ancien objet', 'html' => '<p>Ancien texte</p>', 'text' => 'Ancien texte'] + $def;
+    PluginSatisfactionclientMailtemplate::write($old);
+    PluginSatisfactionclientMailtemplate::upgrade([$def]);
+    $check("mails : modèle « $key » modifié, gardé", PluginSatisfactionclientMailtemplate::state($def) === 'custom');
+    PluginSatisfactionclientMailtemplate::upgrade([['previous' => [PluginSatisfactionclientMailtemplate::fingerprint($old['subject'], $old['html'])]] + $def]);
+    $check("mails : modèle « $key » d'origine, remplacé", PluginSatisfactionclientMailtemplate::state($def) === 'current');
+}
 
 // Lecture sans effet : seule l'installation ajoute des colonnes (le plugin Statistiques lit ces tables).
 $questionCode = (string) file_get_contents("$plugin/inc/question.class.php");

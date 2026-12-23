@@ -27,7 +27,8 @@ Voir sa documentation (dépôt `stats`, dossier `docs/`, page *Stats satisfactio
 L'administrateur peut prévoir un mail quand une réponse remplit une condition, par exemple une note inférieure ou
 égale à 2. Le mail, intitulé *[Satisfaction] Ticket #… - condition déclenchée*, donne :
 
-- le ticket, son entité et le lien pour l'ouvrir ;
+- le ticket, son entité et un bouton pour l'ouvrir ;
+- la question de la condition et la réponse du client ;
 - le demandeur et le technicien ;
 - le canal de la réponse (*dans la fenêtre, à l'approbation* ou *par le lien reçu par mail*) ;
 - toutes les réponses de l'enquête.

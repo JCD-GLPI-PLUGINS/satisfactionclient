@@ -72,7 +72,7 @@ inférieure ou égale à 2, et un mail part alors au service qualité.
 Les conditions valent **dans la fenêtre comme sur la page du mail** ; sur la page du mail, elles sont aussi
 vérifiées par le serveur avant d'enregistrer la réponse. Le mail d'une condition donne le ticket, son entité et son
 lien, le demandeur, le technicien, le canal de la réponse et toutes les réponses ; il part par la file d'attente des
-notifications de GLPI.
+notifications de GLPI. Son texte est un [modèle](reglages.md#les-modèles-de-mails).
 
 ## Import et export
 

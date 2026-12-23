@@ -231,7 +231,7 @@ class PluginSatisfactionclientMailqueue
             $email->subject($input['name']);
             $email->text($input['body_text']);
             if (!empty($input['body_html'])) {
-                $email->html($input['body_html']);
+                $email->html(PluginSatisfactionclientMailtemplate::embedImages($email, $input['body_html']));
             }
             if ($mailer->send()) {
                 $out['sent']++;
